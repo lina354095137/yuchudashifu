@@ -1,0 +1,154 @@
+{
+  "recipe_id": "r039",
+  "name": "酸辣汤",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "嫩豆腐",
+      "amount": "半块切细丝",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干木耳",
+      "amount": "一小撮（提前泡发）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "胡萝卜",
+      "amount": "半根切细丝",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水或高汤",
+      "amount": "两大碗（约600毫升）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "淀粉",
+      "amount": "1勺，加3勺水调成水淀粉",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "陈醋",
+      "amount": "2～3勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白胡椒粉",
+      "amount": "半小勺，辣味主要靠它",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量，边尝边加",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香油",
+      "amount": "几滴",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "香菜或葱花",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "干木耳冷水泡发1～2小时至舒展（夏天别超2小时），洗净去蒂切细丝；发黏或有异味直接丢弃",
+    "豆腐、胡萝卜都切成火柴棍粗细的丝，粗细一致口感好",
+    "鸡蛋打散；淀粉加3勺水搅匀成水淀粉备用",
+    "醋和白胡椒粉先量好放在小碗里，最后才下锅"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里放清水或高汤，大火烧开。下木耳丝和胡萝卜丝煮2分钟。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水翻滚、胡萝卜丝稍软",
+      "common_fail": "料切太粗，煮不透口感生硬",
+      "rescue": "多煮两三分钟；下次尽量切细切匀"
+    },
+    {
+      "idx": 2,
+      "instruction": "豆腐丝轻轻滑入锅，加生抽。用勺背轻推，别搅碎豆腐。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "汤重新微沸、豆腐丝完整",
+      "common_fail": "转圈猛搅，豆腐全碎汤发浑",
+      "rescue": "碎了味道不变，后面改轻推就行"
+    },
+    {
+      "idx": 3,
+      "instruction": "转中小火，把水淀粉搅一搅再缓缓淋入，边淋边轻推。汤变得微微挂勺就停，别全倒。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "汤体略稠、能薄薄挂在勺背上",
+      "common_fail": "芡汁一次全倒，汤稠成浆糊",
+      "rescue": "分次加热水澥开，边加边搅边看稠度；下次宁稀勿稠，不够再补"
+    },
+    {
+      "idx": 4,
+      "instruction": "先把火关掉，蛋液举高快速泼进锅里，静置十秒再轻推成蛋花。",
+      "fire_hint": "关火静置",
+      "duration_sec": null,
+      "done_cue": "蛋花成片浮起",
+      "common_fail": "开着大火淋蛋液，蛋花散成浑汤",
+      "rescue": "已经浑了味道一样；下次关火快泼、等十秒再推"
+    },
+    {
+      "idx": 5,
+      "instruction": "重新开最小火热一下，立刻倒入醋和白胡椒粉，加盐尝味，马上关火。滴香油撒香菜出锅。",
+      "fire_hint": "最小火，随即关火",
+      "duration_sec": null,
+      "done_cue": "酸辣味冲鼻明显、咸淡合适",
+      "common_fail": "醋和胡椒粉早放久煮，酸香挥发只剩死咸",
+      "rescue": "关火后再补半勺醋和一小撮胡椒粉搅匀，香气能回来大半"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "不酸不辣、味道平",
+      "advice": "醋和白胡椒粉煮久了会挥发；关火后再补半勺醋、一小撮白胡椒粉，搅匀尝味"
+    },
+    {
+      "symptom": "芡太稠、成浆糊",
+      "advice": "分次加热水澥开，每次小半碗边加边搅；下次水淀粉先倒一半，看稠度再补"
+    },
+    {
+      "symptom": "汤太咸",
+      "advice": "分次加热水稀释后重新尝味；注意生抽已有咸味，盐要少放"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。木耳冷水泡发不超过2小时，发黏或有异味一律丢弃，且必须煮熟再吃。蛋花要完全凝固浮起再喝。"
+}

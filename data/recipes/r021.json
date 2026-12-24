@@ -1,0 +1,151 @@
+{
+  "recipe_id": "r021",
+  "name": "土豆炖鸡块",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "鸡腿",
+      "amount": "2个剁块",
+      "substitutable": true,
+      "substitute": "半只三黄鸡剁块"
+    },
+    {
+      "name": "土豆",
+      "amount": "2个中等大小",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱",
+      "amount": "2段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "八角",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "老抽",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "鸡腿剁块洗净",
+    "土豆去皮切滚刀块，泡清水里防氧化",
+    "葱切段、姜切片"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "鸡块冷水下锅加料酒焯水，煮出血沫后捞出用温水冲净沥干。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "血沫析出、鸡块表面收紧变色",
+      "common_fail": "没焯水直接炖，汤腥浮沫多",
+      "rescue": "跳过焯水的话，烧开后务必仔细撇净浮沫"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里放油煸香葱姜八角，下鸡块炒到表面微黄，加生抽2勺、老抽半勺和少许糖炒匀。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "鸡块表面微黄、酱色裹匀",
+      "common_fail": "老抽倒多颜色发黑",
+      "rescue": "颜色太深就少放点后续汤汁里的酱油，兑水稀释"
+    },
+    {
+      "idx": 3,
+      "instruction": "倒入开水没过鸡块，烧开转中小火盖盖炖20分钟。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "筷子能扎进鸡块厚肉处",
+      "common_fail": "大火猛煮水分快干肉还柴",
+      "rescue": "水少了补热水；火调小保持汤面微沸即可"
+    },
+    {
+      "idx": 4,
+      "instruction": "下土豆块再炖15分钟，尝一块土豆确认软面。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "筷子能轻松扎透土豆块、边角微微起沙",
+      "common_fail": "土豆下太早或块太小，炖化在汤里",
+      "rescue": "土豆切大块些、后15分钟再下；已炖化就当浓汤吃鸡块"
+    },
+    {
+      "idx": 5,
+      "instruction": "加盐调味，转大火收汁到汤汁浓稠挂在食材上。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤汁明显变浓、能挂在勺背上",
+      "common_fail": "收汁走开糊底",
+      "rescue": "闻到焦味立即离火，别铲锅底，拣出上层食材换锅"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "土豆炖化",
+      "advice": "下太早或块切太小；后15分钟再下、切大滚刀块"
+    },
+    {
+      "symptom": "鸡肉柴",
+      "advice": "大火猛煮或炖过头；保持中小火微沸，筷子能扎透即可"
+    },
+    {
+      "symptom": "汤腥",
+      "advice": "没焯水或浮沫没撇净；补焯水来不及就烧开仔细撇沫并加姜片料酒"
+    },
+    {
+      "symptom": "糊底",
+      "advice": "收汁不离人，勤晃锅勤翻动"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

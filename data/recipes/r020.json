@@ -1,0 +1,172 @@
+{
+  "recipe_id": "r020",
+  "name": "糖醋排骨",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 3,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "猪肋排",
+      "amount": "500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "冰糖",
+      "amount": "1小把（炒糖色）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "醋",
+      "amount": "3-4勺（分两次放）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "1勺（收汁时调味）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "八角",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香叶",
+      "amount": "1片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "桂皮",
+      "amount": "1小块",
+      "substitutable": true,
+      "substitute": "可不放"
+    },
+    {
+      "name": "葱",
+      "amount": "2段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "排骨斩成寸段洗净",
+    "葱切段、姜切片",
+    "记住糖醋口参考比例：1勺料酒2勺生抽3勺醋4勺白糖，可按口味微调"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "排骨开水下锅煮3分钟左右，捞起洗净血沫，控干水分。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "血沫煮出、排骨表面变色收紧",
+      "common_fail": "没洗净血沫，成菜有腥杂味",
+      "rescue": "捞起后再用温水冲洗一遍"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅中放底油，下八角、香叶、桂皮、葱姜和排骨一起煸炒，到香料出香、排骨表面出现金黄色小壳，盛出。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "排骨表面金黄微壳、香料味明显",
+      "common_fail": "火太大香料先糊",
+      "rescue": "香料糊了就拣出来扔掉，别把糊香料留在锅里"
+    },
+    {
+      "idx": 3,
+      "instruction": "另起锅放油和冰糖，中小火不停搅动，炒到糖色棕红冒大泡立即关火。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "糖液棕红色、冒大泡",
+      "common_fail": "炒过头糖色发苦",
+      "rescue": "颜色一发暗棕冒浓烟就离火；已苦则倒掉重炒"
+    },
+    {
+      "idx": 4,
+      "instruction": "倒入排骨重新开中火裹匀糖色，加料酒和温水刚没过排骨，盖盖中火炖30分钟。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "筷子能扎进排骨肉最厚处、肉明显缩离骨头",
+      "common_fail": "水加太多，后面收汁收不干",
+      "rescue": "水多了就开盖大火多收几分钟，人在锅边守着"
+    },
+    {
+      "idx": 5,
+      "instruction": "开盖大火收汁，加盐和白糖炒匀，沿锅边烹入大部分醋激出醋香。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤汁浓稠、均匀挂在排骨上",
+      "common_fail": "醋一开始就全放，酸味炖没了",
+      "rescue": "出锅前再沿锅边淋一勺醋补酸香"
+    },
+    {
+      "idx": 6,
+      "instruction": "翻炒到汁浓挂匀即可关火装盘，出锅前可再淋一小勺醋提香。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "每块排骨都裹着亮亮的糖醋汁",
+      "common_fail": "收汁过头汁发苦发黑",
+      "rescue": "立即离火，加一两勺热水化开汁再快速翻匀"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "糖色苦",
+      "advice": "糖色宁浅勿深，棕红大泡即停；苦了就倒掉重炒，不要指望加糖盖住"
+    },
+    {
+      "symptom": "不够酸甜",
+      "advice": "炖煮会挥发酸味；按1酒2生抽3醋4糖比例调，出锅前补一勺醋"
+    },
+    {
+      "symptom": "肉柴咬不动",
+      "advice": "炖制时间不足或全程大火；补少量热水盖盖再炖10-15分钟"
+    },
+    {
+      "symptom": "汁挂不上",
+      "advice": "汤太多或没收浓；开盖大火收，边收边翻，收到汁能挂勺"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

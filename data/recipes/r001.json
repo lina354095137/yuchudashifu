@@ -1,0 +1,120 @@
+{
+  "recipe_id": "r001",
+  "name": "番茄炒蛋",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "番茄",
+      "amount": "2个",
+      "substitutable": true,
+      "substitute": "圣女果一小把"
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "3个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "半勺到1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱花",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "不放也行"
+    }
+  ],
+  "prep_steps": [
+    "番茄底部划十字，用热水烫一下去皮，切成小块",
+    "鸡蛋磕进碗里，顺一个方向打散到起小泡，加一点点盐"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "先把锅烧热再倒油，油要烧得比较热，微微冒烟那种。然后把蛋液一口气倒进去。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "蛋液边缘鼓起来、开始膨胀",
+      "common_fail": "油没热就下蛋，蛋会粘锅还不蓬松",
+      "rescue": "粘住了别硬铲，转小火等它定型，再轻轻推"
+    },
+    {
+      "idx": 2,
+      "instruction": "用铲子快速划散翻炒，蛋一膨胀、大半凝固还带点湿就马上盛出来。别炒到全干，回锅还会继续加热。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "蛋块蓬松金黄，中心还带一点点湿润",
+      "common_fail": "炒太久蛋变老发硬",
+      "rescue": "已经老了就赶紧盛出，后面裹汁时别再久炒，配着番茄汁吃能软一点"
+    },
+    {
+      "idx": 3,
+      "instruction": "锅里留点底油，倒入番茄块，加盐和半勺糖，中火翻炒。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "番茄开始出汁变软",
+      "common_fail": "汁太多变成汤",
+      "rescue": "汁水太多可以开大火收一收，或者下次先把番茄多余的汁挤掉一点"
+    },
+    {
+      "idx": 4,
+      "instruction": "继续炒到番茄出沙、汁水浓稠，把鸡蛋倒回去翻匀，让每块蛋都裹上番茄汁。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蛋块均匀裹上红色番茄汁",
+      "common_fail": "味道太酸",
+      "rescue": "加半勺糖翻匀中和一下，尝一口再决定要不要加"
+    },
+    {
+      "idx": 5,
+      "instruction": "关火，撒一把葱花，装盘。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "葱花撒匀即可出锅",
+      "common_fail": "忘了关火干烧",
+      "rescue": "立刻关火把菜盛出，锅放一边晾着"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "鸡蛋粘锅铲不动",
+      "advice": "别硬铲，转小火等蛋定型再轻轻推；下次记得热锅热油再下蛋"
+    },
+    {
+      "symptom": "鸡蛋炒老了发硬",
+      "advice": "赶紧盛出停止加热，回锅裹汁时快进快出，靠番茄汁润一润"
+    },
+    {
+      "symptom": "太酸",
+      "advice": "加半勺糖翻匀，尝味后再微调"
+    },
+    {
+      "symptom": "出水太多像汤",
+      "advice": "开大火收汁一会儿，或下次炒前挤掉部分番茄汁"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

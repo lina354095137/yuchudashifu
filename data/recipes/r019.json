@@ -1,0 +1,151 @@
+{
+  "recipe_id": "r019",
+  "name": "红烧肉",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 3,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "五花肉",
+      "amount": "500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "冰糖",
+      "amount": "1小把",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "细砂糖",
+      "amount": "1勺（炒糖色）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "酱油",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "黄酒",
+      "amount": "2勺",
+      "substitutable": true,
+      "substitute": "料酒"
+    },
+    {
+      "name": "八角",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香叶",
+      "amount": "1片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱",
+      "amount": "2段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "五花肉切2.5厘米见方的块",
+    "葱切段、姜切片",
+    "烧一壶开水备用（炖肉必须用开水）"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "肉块凉水下锅，水开后煮5分钟，捞出控净水分。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "血沫充分析出、肉块表面收紧变色",
+      "common_fail": "热水下锅血沫锁在肉里，腥味重",
+      "rescue": "焯完仍有腥味，可在煸炒时多烹一点黄酒"
+    },
+    {
+      "idx": 2,
+      "instruction": "炒锅放少许油，小火煸香八角，倒入细砂糖炒到融化微黄。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "糖液呈微黄色、冒小泡",
+      "common_fail": "糖色炒过头会发苦",
+      "rescue": "糖色一变深棕冒大烟立刻离火；已经发苦就倒掉重炒，别硬用"
+    },
+    {
+      "idx": 3,
+      "instruction": "下肉块煸炒到水分耗干、颜色透亮表面微黄，倒酱油炒匀，烹入黄酒炒到酒气挥发、酱油裹匀肉块。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉块表面微黄、酱色均匀",
+      "common_fail": "肉没煸干就加水，成品油汪汪不香",
+      "rescue": "多煸两三分钟把水汽炒出去再进行下一步"
+    },
+    {
+      "idx": 4,
+      "instruction": "注入开水与肉持平，放葱段、姜片、香叶和冰糖，盖盖小火焖30-40分钟。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "筷子能轻松扎进肉皮和瘦肉，肥肉部分看起来颤巍巍",
+      "common_fail": "加了冷水，肉骤缩发紧发柴",
+      "rescue": "误加冷水就延长小火焖10-15分钟，尽量焖软"
+    },
+    {
+      "idx": 5,
+      "instruction": "拣出葱姜八角香叶，放少许盐，转旺火收汁到汤汁收净裹在肉上。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤汁浓稠红亮、均匀挂在肉块上",
+      "common_fail": "收汁走开糊底",
+      "rescue": "闻到焦味立即离火，拣出上层肉换锅，别铲锅底焦渣"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "糖色发苦",
+      "advice": "炒过头的糖色救不回来，倒掉洗锅重炒；宁可糖色浅一点靠酱油补色"
+    },
+    {
+      "symptom": "肉发柴",
+      "advice": "多半是炖时加了冷水或时间不够；补开水小火再焖15分钟，下次务必用开水"
+    },
+    {
+      "symptom": "太油腻",
+      "advice": "煸炒阶段没把油煸出来；收汁前撇掉表面浮油，或延长煸炒时间"
+    },
+    {
+      "symptom": "糊底",
+      "advice": "收汁不离人、勤晃锅；轻微糊味拣出上层肉换锅处理"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

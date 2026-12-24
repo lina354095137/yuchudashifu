@@ -1,0 +1,165 @@
+{
+  "recipe_id": "r002",
+  "name": "青椒肉丝",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "猪里脊",
+      "amount": "200克",
+      "substitutable": true,
+      "substitute": "梅花肉也行"
+    },
+    {
+      "name": "青椒",
+      "amount": "3个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "5克切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "3克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "红薯淀粉",
+      "amount": "1勺",
+      "substitutable": true,
+      "substitute": "玉米淀粉"
+    },
+    {
+      "name": "清水",
+      "amount": "打水2勺+碗芡2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蚝油",
+      "amount": "半勺",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "白糖",
+      "amount": "2克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "胡椒粉",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香油",
+      "amount": "几滴",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "肉放冷冻室冻到半硬更好切，逆着纹路切成丝",
+    "肉丝加盐和胡椒粉抓匀，分2-3次加2勺清水，朝一个方向抓到发粘起胶（约5分钟）",
+    "加1勺淀粉抓匀，最后封1勺油，腌10分钟",
+    "青椒去籽去白色隔膜，切成和肉丝差不多长的丝",
+    "小碗调碗芡：蚝油、糖、少许盐、胡椒粉、2克淀粉、2勺清水搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "空锅烧到冒烟，倒一点油晃一圈润锅，再补适量油，转中小火把油温降一降。这就是热锅凉油，肉不容易粘。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "锅润好、油面平静不冒大烟",
+      "common_fail": "锅没润好，肉一下锅就粘",
+      "rescue": "粘了先别翻，等贴锅那面定型再轻推"
+    },
+    {
+      "idx": 2,
+      "instruction": "油温四成热（筷子放进去周围冒小泡）下肉丝，先静置几秒再用筷子划散。肉丝一变色马上盛出来。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉丝表面全部变白、看不到血色",
+      "common_fail": "炒久了肉发柴",
+      "rescue": "已变白就立刻盛出，后面回锅只是裹汁，别再久炒"
+    },
+    {
+      "idx": 3,
+      "instruction": "锅里留底油，下姜末蒜末爆香，倒青椒丝大火快炒约30秒。青椒不用焯水，焯过就不脆还发黄。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "青椒颜色翠绿、稍微变软但还脆",
+      "common_fail": "火太小青椒出水变蔫",
+      "rescue": "把火开到最大快速翻炒收一收水汽"
+    },
+    {
+      "idx": 4,
+      "instruction": "把肉丝倒回锅里，大火翻几下拌匀。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "肉丝和青椒混匀",
+      "common_fail": "回锅炒太久肉又老了",
+      "rescue": "动作快一点，翻匀就进行下一步"
+    },
+    {
+      "idx": 5,
+      "instruction": "碗芡再搅一下，沿锅边淋进去，大火5-8秒，汁微微变稠裹住食材就立刻关火，滴几滴香油出锅。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "芡汁微稠、亮亮地裹在肉丝青椒上",
+      "common_fail": "芡汁结块或太稠",
+      "rescue": "结块就加一两勺热水快速炒开；太稠下次少放点淀粉"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "肉丝粘锅",
+      "advice": "别急着翻，等定型再推；下次热锅凉油、肉里封油腌到位"
+    },
+    {
+      "symptom": "肉丝发柴",
+      "advice": "这次靠碗芡裹汁润口感；下次打水抓黏、一变色就盛出"
+    },
+    {
+      "symptom": "颜色发黑",
+      "advice": "多半是老抽放多或炒太久，加点热水炒开稀释；下次只用生抽"
+    },
+    {
+      "symptom": "青椒发黄不脆",
+      "advice": "下次别焯水，直接大火30秒快炒"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

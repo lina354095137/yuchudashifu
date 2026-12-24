@@ -1,0 +1,93 @@
+{
+  "recipe_id": "r007",
+  "name": "蒜蓉西兰花",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "西兰花",
+      "amount": "1颗约400克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "4瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蚝油",
+      "amount": "半勺",
+      "substitutable": true,
+      "substitute": "不放也行"
+    }
+  ],
+  "prep_steps": [
+    "西兰花掰成小朵，粗茎去皮切片也能吃",
+    "淡盐水里泡10分钟，再冲洗干净",
+    "烧一锅开水备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "水开后下西兰花焯1-2分钟，捞出过一遍凉水，沥干。别焯太久，会发黄软烂。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "颜色变得翠绿、梗部稍软；拿不准就夹一小朵尝尝",
+      "common_fail": "焯久了发黄软烂",
+      "rescue": "已经软了就跳过久炒，回锅拌一下调味就出锅"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里倒油，小火下一半蒜末慢慢炒香。蒜很容易糊，火一定要小。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "蒜末微黄、蒜香出来",
+      "common_fail": "蒜炒糊发苦",
+      "rescue": "糊了倒掉重来，宁可火小慢一点"
+    },
+    {
+      "idx": 3,
+      "instruction": "转中大火，倒入西兰花翻炒约30秒，加盐（和蚝油）调味，撒剩下的蒜末翻匀出锅。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "西兰花裹上油亮蒜香、热透",
+      "common_fail": "回锅炒久又变黄",
+      "rescue": "调好味马上出锅，别再逗留"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "西兰花发黄软烂",
+      "advice": "焯水或炒制过头；下次焯1-2分钟就捞并过凉水"
+    },
+    {
+      "symptom": "蒜末糊了发苦",
+      "advice": "倒掉糊蒜重炒，全程小火，一半蒜末留到出锅前放"
+    },
+    {
+      "symptom": "不入味",
+      "advice": "加半勺蚝油或少许盐翻匀，焯水时水里也可以放点盐"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

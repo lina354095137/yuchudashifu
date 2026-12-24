@@ -1,0 +1,132 @@
+{
+  "recipe_id": "r011",
+  "name": "肉末茄子",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "长茄子",
+      "amount": "2根",
+      "substitutable": true,
+      "substitute": "圆茄子1个"
+    },
+    {
+      "name": "猪肉末",
+      "amount": "100克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "豆瓣酱",
+      "amount": "1勺",
+      "substitutable": true,
+      "substitute": "只用生抽也行"
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜末",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "白糖",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱花",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "杀水用少许",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "茄子切长条，放淡盐水里泡着防氧化变黑",
+    "捞出挤一挤水分，或用少许盐抓匀腌10分钟杀水后挤干，这样不吸油",
+    "蒜姜切末"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里放比平时略多的油，中火下茄条慢慢煸，煸到发软微黄就盛出。杀过水的茄子不会疯狂吸油。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "茄条变软塌、表面微黄",
+      "common_fail": "茄子吸油齁腻",
+      "rescue": "先干煸或盐杀水再炒；这次把锅里多余的油滗出去"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里留少量底油，下肉末炒散炒变色，加豆瓣酱（或生抽）、蒜姜末炒香。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉末粒粒分明、酱香出来",
+      "common_fail": "肉末结团",
+      "rescue": "用铲子压散多炒一会儿"
+    },
+    {
+      "idx": 3,
+      "instruction": "茄子回锅，加半勺糖和小半碗水，盖盖中火焖2分钟让茄子入味。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "茄子软糯、汤汁收浓",
+      "common_fail": "太咸",
+      "rescue": "加一点水和糖稀释翻匀，配米饭吃；豆瓣酱咸，盐就别再放了"
+    },
+    {
+      "idx": 4,
+      "instruction": "开盖大火收一下汁，撒葱花关火装盘。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汁浓挂在茄子上",
+      "common_fail": "汁太多水汪汪",
+      "rescue": "多收一会儿汁再出锅"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "油腻齁人",
+      "advice": "茄子没预处理狂吸油；下次先盐杀水挤干或干煸，这次滗掉多余油"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "加水加糖稀释，配饭吃；用了豆瓣酱就别再加盐"
+    },
+    {
+      "symptom": "茄子发黑",
+      "advice": "切好后泡淡盐水隔绝空气，炒出来颜色更好看"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

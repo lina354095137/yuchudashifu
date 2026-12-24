@@ -1,0 +1,133 @@
+{
+  "recipe_id": "r023",
+  "name": "油焖大虾",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "鲜虾",
+      "amount": "500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱",
+      "amount": "2段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "适量（比平时炒菜略多）",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "虾洗净开背去虾线，剪去虾须",
+    "加料酒腌20分钟",
+    "葱切段、姜切片"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅内放适量油烧热，下葱段姜片小火炸香后捞出不要。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "葱姜边缘微焦、油里有明显葱姜香",
+      "common_fail": "火大把葱姜炸糊，油发苦",
+      "rescue": "葱姜一糊就捞出扔掉，油苦得厉害就换新油"
+    },
+    {
+      "idx": 2,
+      "instruction": "下虾翻炒到虾壳整体变红、虾身弯曲。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "虾壳全部转红、不再有青灰色",
+      "common_fail": "炒太久虾肉缩老",
+      "rescue": "变色即可进入下一步，别恋战"
+    },
+    {
+      "idx": 3,
+      "instruction": "加白糖炒匀，再加1勺生抽翻炒均匀。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "虾身裹上酱色、锅里有焦糖香",
+      "common_fail": "糖下锅不翻动，局部炒糊",
+      "rescue": "发现结块焦化就加一点热水化开"
+    },
+    {
+      "idx": 4,
+      "instruction": "加适量热水烧开，盖盖焖3分钟左右。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "虾壳红亮、开背处的虾肉看起来变白不透明",
+      "common_fail": "焖太久肉老",
+      "rescue": "不确定熟没熟就掰开一只最厚的虾看肉是否全部变白，不透明发灰就再焖1分钟"
+    },
+    {
+      "idx": 5,
+      "instruction": "揭盖大火收汤，加适量盐调味，汁浓裹虾即可出锅。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤汁收浓、红亮地挂在虾壳上",
+      "common_fail": "收汁走神糊底",
+      "rescue": "闻到焦味立即离火，拣出上层虾装盘"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "虾肉老",
+      "advice": "全程加热过久；变色后焖3分钟足够，宁短勿长"
+    },
+    {
+      "symptom": "腥线没去净",
+      "advice": "开背时用牙签挑出黑色虾线；漏掉的吃的时候手动剔除"
+    },
+    {
+      "symptom": "不入味",
+      "advice": "没开背或没收浓汁；补开背后回锅裹汁30秒"
+    },
+    {
+      "symptom": "过甜或过咸",
+      "advice": "糖盐都少量分次放，先尝汁再补"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

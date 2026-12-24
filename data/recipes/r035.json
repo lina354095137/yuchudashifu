@@ -1,0 +1,129 @@
+{
+  "recipe_id": "r035",
+  "name": "番茄蛋汤",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "番茄",
+      "amount": "2个中等大小",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水",
+      "amount": "两大碗（约600毫升）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "一小勺，边尝边加",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "番茄酸就放一点，不酸可不放"
+    },
+    {
+      "name": "小葱",
+      "amount": "1根切葱花",
+      "substitutable": true,
+      "substitute": "香菜或不放"
+    },
+    {
+      "name": "香油",
+      "amount": "3～4滴",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "番茄洗净切小块，切小一点更容易炒出汁",
+    "鸡蛋磕碗里加一小撮盐打散，别打出太多泡沫",
+    "小葱切葱花备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒1勺油，下番茄块中火翻炒。用铲子边炒边压，把番茄压出红汁。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "番茄变软塌、锅里出现红色汤汁",
+      "common_fail": "只翻两下就加水，番茄不烂汤不红",
+      "rescue": "多炒两三分钟，边炒边用铲背压；已经加了水就多煮一会儿补救"
+    },
+    {
+      "idx": 2,
+      "instruction": "倒入两大碗清水，开大火烧开。喜欢的话加一小撮糖中和酸味。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水面翻滚冒大泡，汤色发红",
+      "common_fail": "水没开就急着下蛋液，蛋花散成浑汤",
+      "rescue": "先别倒蛋液，等水彻底翻滚再进行下一步"
+    },
+    {
+      "idx": 3,
+      "instruction": "水开后先把火关掉。把蛋液举高一点，两三下快速泼进锅里。泼完先别搅，数十秒。",
+      "fire_hint": "关火静置",
+      "duration_sec": null,
+      "done_cue": "蛋液浮起变成一片片薄蛋花",
+      "common_fail": "慢慢淋或立刻转圈搅，蛋花变蛋糊",
+      "rescue": "已经搅碎了味道一样，下次记住快泼、静置十秒再轻推"
+    },
+    {
+      "idx": 4,
+      "instruction": "重新开小火，没成型的蛋液用筷子轻轻推一下，别转圈搅。蛋花全部浮起就关火。",
+      "fire_hint": "小火微开",
+      "duration_sec": null,
+      "done_cue": "蛋花全部凝固浮起",
+      "common_fail": "一直大火煮，蛋花煮老发硬",
+      "rescue": "马上关火，稍微老一点还能吃，别再煮了"
+    },
+    {
+      "idx": 5,
+      "instruction": "尝一口汤，淡了再加一点点盐。撒葱花、滴几滴香油就能出锅。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "咸淡合适、葱香出来",
+      "common_fail": "盐一次放太多，汤齁咸",
+      "rescue": "兑小半碗热水搅匀稀释，边加边尝"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "蛋花不成形、汤浑浊像蛋糊",
+      "advice": "水开关火再泼蛋液，泼完静置十秒再轻推；这次浑了当蛋羹汤喝，不影响味道"
+    },
+    {
+      "symptom": "汤太咸",
+      "advice": "分次加热水稀释，每次小半碗边加边尝；也可以再切半个番茄炒软后加进去分摊咸味"
+    },
+    {
+      "symptom": "番茄不烂、汤不红",
+      "advice": "下次先中火把番茄炒到出红汁再加水；这次开小火多煮5分钟，边煮边压碎番茄"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。蛋花要等到完全凝固浮起再喝，看着不确定就多等十几秒。"
+}

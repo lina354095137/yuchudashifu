@@ -1,0 +1,137 @@
+{
+  "recipe_id": "r043",
+  "name": "凉拌木耳",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "干木耳",
+      "amount": "一小把（泡开后约一大碗）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": true,
+      "substitute": "不吃蒜可省略"
+    },
+    {
+      "name": "小米辣",
+      "amount": "1～2个切粒",
+      "substitutable": true,
+      "substitute": "不吃辣就不放"
+    },
+    {
+      "name": "香菜",
+      "amount": "一小把切段",
+      "substitutable": true,
+      "substitute": "洋葱丝或黄瓜丝"
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "陈醋",
+      "amount": "2勺",
+      "substitutable": true,
+      "substitute": "香醋、米醋都行"
+    },
+    {
+      "name": "白糖",
+      "amount": "半勺",
+      "substitutable": true,
+      "substitute": "不放会偏酸"
+    },
+    {
+      "name": "蚝油",
+      "amount": "半勺",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "盐",
+      "amount": "一小撮",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香油",
+      "amount": "1小勺",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "干木耳放碗里加冷水没过，泡1～2小时至完全舒展；夏天别超过2小时，要久泡就放冰箱冷藏",
+    "泡好后加一点盐和面粉搓洗，再用流水冲两三遍，剪掉根部硬蒂，撕成小朵",
+    "蒜切末、小米辣切粒、香菜切段备用",
+    "调凉拌汁：蒜末、小米辣、生抽2勺、陈醋2勺、糖半勺、蚝油半勺、盐一小撮、香油1勺，搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里放水烧开，水要多一点能没过木耳。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水大滚冒泡",
+      "common_fail": "水太少，木耳受热不均",
+      "rescue": "再加点热水，等重新烧开再下木耳"
+    },
+    {
+      "idx": 2,
+      "instruction": "把木耳倒进开水里，煮2分钟。木耳一定要焯熟再拌，不生吃。",
+      "fire_hint": "大火保持沸腾",
+      "duration_sec": null,
+      "done_cue": "木耳变得柔软透亮、体积舒展",
+      "common_fail": "只烫十几秒就捞，等于没熟",
+      "rescue": "重新倒回开水里再煮够2分钟"
+    },
+    {
+      "idx": 3,
+      "instruction": "捞出木耳，用凉白开冲凉，沥干水。别用生水冲。",
+      "fire_hint": "离火",
+      "duration_sec": null,
+      "done_cue": "木耳摸起来凉了、不滴水",
+      "common_fail": "水没沥干，拌出来一碗汤、味道淡",
+      "rescue": "再控一会儿水，或用厨房纸吸一下"
+    },
+    {
+      "idx": 4,
+      "instruction": "木耳放盆里，加香菜段，倒入调好的凉拌汁。拌匀就能吃。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "每朵木耳都挂上汁，尝一口酸辣合适",
+      "common_fail": "汁一次全倒进去，太咸或太酸",
+      "rescue": "先倒三分之二拌匀尝味，不够再补；咸了加凉白开或再拌点黄瓜丝进去"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "太咸",
+      "advice": "加一点凉白开拌匀稀释，或拌入黄瓜丝、洋葱丝分摊咸味；别再补生抽和蚝油"
+    },
+    {
+      "symptom": "太酸",
+      "advice": "加半勺糖拌匀中和，再滴点香油；还酸就加凉白开稀释后重新尝味"
+    },
+    {
+      "symptom": "木耳不脆、软塌塌",
+      "advice": "多半是泡太久或焯过头，下次泡到舒展就停、焯水控制在2分钟；这次口感差但能吃"
+    },
+    {
+      "symptom": "木耳发黏或有异味",
+      "advice": "别吃了，直接丢掉。发黏即使没味也可能变质，加热也去不掉毒素"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "木耳冷水泡发不超过2小时，别常温隔夜泡发；需要久泡请放冰箱冷藏且不超过4小时，泡发超过24小时一律丢弃。久泡产生的米酵菌酸耐高温，加热爆炒都去不掉。泡好当天吃完，发黏或有异味一律丢弃。木耳必须焯熟后再凉拌，不生食。"
+}

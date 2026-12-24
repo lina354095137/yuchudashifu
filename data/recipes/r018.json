@@ -1,0 +1,139 @@
+{
+  "recipe_id": "r018",
+  "name": "可乐鸡翅",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "鸡翅中",
+      "amount": "10个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "可乐",
+      "amount": "1小罐（能没过鸡翅）",
+      "substitutable": true,
+      "substitute": "无糖可乐不建议，普通含糖可乐最佳"
+    },
+    {
+      "name": "生抽",
+      "amount": "1-2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "老抽",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "2瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺（焯水用）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白芝麻",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "可不放"
+    }
+  ],
+  "prep_steps": [
+    "鸡翅两面各划两刀方便入味",
+    "姜切片、蒜拍碎",
+    "可乐不另加糖：可乐自带糖，再加糖容易齁甜"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "鸡翅冷水下锅，加姜片和料酒，大火煮沸后撇掉浮沫。再煮2-3分钟捞出，用温水冲洗干净并沥干。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水面浮沫撇净，鸡翅表面收紧发白",
+      "common_fail": "用冷水冲热鸡翅会让肉骤缩变柴",
+      "rescue": "已经用冷水冲了也别慌，后面小火焖足时间能挽回一些口感"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里放少量油，中小火把鸡翅两面慢慢煎到金黄微焦，盛出备用。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "两面呈金黄色、边缘微微焦香",
+      "common_fail": "火太大或煎太久，皮焦了肉也柴了",
+      "rescue": "表面发黑就先把焦黑的拣出来，别把糊味带进后面的汤汁"
+    },
+    {
+      "idx": 3,
+      "instruction": "用底油爆香姜蒜，鸡翅回锅，加生抽1勺、老抽半勺炒匀。倒入可乐至没过鸡翅，盖盖转小火焖15-20分钟。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "汤汁明显变少、颜色红亮，筷子能轻松扎进翅肉最厚处",
+      "common_fail": "老抽手抖倒多，成品发黑",
+      "rescue": "颜色太深就补一点可乐稀释，下次老抽只用半勺"
+    },
+    {
+      "idx": 4,
+      "instruction": "开盖尝一下咸淡，不够再补一点盐。转大火收汁，人守在锅边不停翻动鸡翅。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤汁浓稠能挂在勺背上、鸡翅裹上亮亮的糖色",
+      "common_fail": "走开一分钟就可能糊底；收过头汁发苦",
+      "rescue": "一闻到焦味立刻离火，把上层鸡翅夹出来换锅，锅底焦渣不要铲起来"
+    },
+    {
+      "idx": 5,
+      "instruction": "关火装盘，撒少许白芝麻。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "芝麻均匀点缀在鸡翅上",
+      "common_fail": "汁没收浓就装盘，味道寡淡挂不住",
+      "rescue": "回锅再小火收一会儿，边收边翻"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "收汁糊锅",
+      "advice": "收汁阶段绝不离人、别铲锅底；轻微糊味就把上层鸡翅换锅，淋一点热水重新收；糊得重就弃掉焦黑部分"
+    },
+    {
+      "symptom": "过甜",
+      "advice": "全程不额外加糖；觉得甜可挤几滴柠檬汁或补一点点盐和生抽平衡，下次减少可乐用量、掺少量水"
+    },
+    {
+      "symptom": "发黑",
+      "advice": "多半是老抽过量或糖色收过头；加少量可乐和水稀释颜色，下次老抽控制在半勺以内"
+    },
+    {
+      "symptom": "肉柴",
+      "advice": "常见原因是焯水后冷水激、煎制过头或大火猛炖；已柴的鸡翅加少量热水小火再焖5分钟补救口感，下次焯后用温水冲、全程小火焖"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

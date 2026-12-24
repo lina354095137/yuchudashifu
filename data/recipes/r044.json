@@ -1,0 +1,118 @@
+{
+  "recipe_id": "r044",
+  "name": "皮蛋豆腐",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "内酯豆腐",
+      "amount": "1盒",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "皮蛋",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "老陈醋",
+      "amount": "1勺",
+      "substitutable": true,
+      "substitute": "香醋也行"
+    },
+    {
+      "name": "香油",
+      "amount": "1小勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "小葱",
+      "amount": "1根切葱花",
+      "substitutable": true,
+      "substitute": "香菜也行"
+    },
+    {
+      "name": "熟白芝麻",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "白糖",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "提鲜用，可不放"
+    },
+    {
+      "name": "蒜末或辣椒油",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "不吃可不放"
+    }
+  ],
+  "prep_steps": [
+    "内酯豆腐撕开封膜，倒扣在盘子上，剪掉盒底一角让空气进去，整盒就能完整滑出",
+    "豆腐用刀在盘里划成条，先别挪动",
+    "皮蛋剥壳，刀蘸热水再切，每个切4～6瓣，不粘刀",
+    "调汁：生抽2勺、老醋1勺、香油1勺、一小撮糖搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "把切好的皮蛋瓣铺在豆腐面上，摆均匀。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "皮蛋铺满豆腐表面",
+      "common_fail": "皮蛋刀不蘸水，切得粘刀稀碎",
+      "rescue": "刀用热水烫一下再切就利落；碎了照样铺面，不影响味道"
+    },
+    {
+      "idx": 2,
+      "instruction": "把调汁先淋一半上去，尝一小口豆腐带汁的味道。够了就停，不够再淋。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "汁均匀挂在豆腐和皮蛋上",
+      "common_fail": "整碗汁一次浇下去，底部齁咸",
+      "rescue": "把盘底多余的汁滗掉，下次淋汁减半；咸得厉害可用凉白开轻冲一下再重新少量淋汁"
+    },
+    {
+      "idx": 3,
+      "instruction": "撒葱花和白芝麻，喜欢辣的加点辣椒油。上桌吃时再轻轻拌开。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "葱香出来、豆腐完整成形",
+      "common_fail": "提前大力翻拌，豆腐碎成渣",
+      "rescue": "碎了就当豆腐脑拌着吃，味道一样；动作轻一点就好"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "太咸",
+      "advice": "把盘底多余的汁滗掉，淋汁减半；已经咸了可用少量凉白开沿盘边淋入稀释，别再补生抽"
+    },
+    {
+      "symptom": "太酸",
+      "advice": "加一小撮糖拌匀中和，再滴几滴香油；下次醋从1勺减到半勺"
+    },
+    {
+      "symptom": "豆腐碎成渣",
+      "advice": "内酯豆腐极嫩，切好后别挪动、吃前再轻拌；这次碎了当拌豆腐脑吃，不影响味道"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "皮蛋买正规厂家包装产品，剥壳后如有刺鼻氨味或蛋体发稀流水就别吃。凉拌菜现做现吃，室温放置别超过2小时。"
+}

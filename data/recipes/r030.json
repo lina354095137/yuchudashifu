@@ -1,0 +1,130 @@
+{
+  "recipe_id": "r030",
+  "name": "香菇滑鸡",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "鸡腿",
+      "amount": "2个剁块",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干香菇",
+      "amount": "6-8朵",
+      "substitutable": true,
+      "substitute": "鲜香菇200克（则无泡菇水，用清水）"
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "2瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺+少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生粉",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蚝油",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "可不放"
+    },
+    {
+      "name": "油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "干香菇提前泡发，切3-4毫米厚片，泡菇水沉淀后留用",
+    "鸡块冲净血水沥干",
+    "鸡块加姜片、少许生抽、生粉和一点油抓匀腌10分钟"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "热锅热油煸香姜蒜，下鸡块翻炒到水分收干、表面微微发黄。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "锅底没有水汽、鸡块表面微黄",
+      "common_fail": "炒得太干，鸡肉发柴",
+      "rescue": "微微发黄就停，别炒到焦干"
+    },
+    {
+      "idx": 2,
+      "instruction": "下香菇片翻炒30秒，倒入泡菇水至没过鸡块，补少许生抽，烧开。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "汤汁烧开、香菇香气出来",
+      "common_fail": "泡菇水底部的沙倒进锅里",
+      "rescue": "泡菇水只取上层清液，底部沉渣不要"
+    },
+    {
+      "idx": 3,
+      "instruction": "盖盖转小火焖十几分钟，中途看一眼水量。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "筷子能轻松扎进鸡块厚肉处、汤汁剩小半",
+      "common_fail": "水烧干糊底",
+      "rescue": "水少了补一点热水继续焖"
+    },
+    {
+      "idx": 4,
+      "instruction": "汁快干时加少许蚝油，淋一点水淀粉翻匀30秒出锅。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "汤汁变亮变稠、薄薄挂在鸡块上",
+      "common_fail": "芡汁一下倒太多结成坨",
+      "rescue": "水淀粉分次淋、边淋边翻；结坨就加一点热水化开"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "鸡肉柴",
+      "advice": "煸炒过干或焖煮不足；煸到微黄即止，焖足十几分钟"
+    },
+    {
+      "symptom": "有沙碜牙",
+      "advice": "泡菇水底部沉渣入锅；只用上层清液"
+    },
+    {
+      "symptom": "汤汁寡淡",
+      "advice": "没收汁就出锅；开盖中火收到汁能挂勺再勾薄芡"
+    },
+    {
+      "symptom": "芡汁结坨",
+      "advice": "水淀粉一次倒太多；分次淋入快速翻匀"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

@@ -1,0 +1,145 @@
+{
+  "recipe_id": "r025",
+  "name": "红烧排骨",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 3,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "猪肋排",
+      "amount": "500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "冰糖",
+      "amount": "1小把",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "老抽",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱",
+      "amount": "2段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "八角",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "排骨斩寸段洗净",
+    "葱切段、姜切片",
+    "烧一壶开水备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "排骨冷水下锅加料酒焯水，煮出血沫捞出温水冲净沥干。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "血沫析出、排骨表面变色收紧",
+      "common_fail": "没沥干就炒糖色，溅油又不上色",
+      "rescue": "焯完充分沥干或用厨房纸吸一下"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里放少许油和冰糖，小火不停搅动炒到棕红色冒小泡。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "糖液棕红、冒密集小泡",
+      "common_fail": "炒过头糖色发苦",
+      "rescue": "糖色一冒浓烟立刻离火；已经发苦就倒掉重炒别硬用"
+    },
+    {
+      "idx": 3,
+      "instruction": "下排骨快速翻炒裹匀糖色，加生抽2勺、老抽半勺和料酒炒匀。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "排骨均匀裹上红亮糖色",
+      "common_fail": "动作慢糖色在锅底结焦",
+      "rescue": "裹不匀就加一点热水把糖色化开翻匀"
+    },
+    {
+      "idx": 4,
+      "instruction": "倒开水没过排骨，放葱姜八角，烧开转小火盖盖炖40分钟。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "筷子能扎进排骨厚肉处、肉微微缩离骨头",
+      "common_fail": "加冷水肉紧发柴；时间不够咬不动",
+      "rescue": "误加冷水或不够软就延长小火炖15分钟"
+    },
+    {
+      "idx": 5,
+      "instruction": "加盐调味，转大火收汁到浓稠挂在排骨上。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤汁红亮浓稠、均匀裹住排骨",
+      "common_fail": "收汁糊底或过咸",
+      "rescue": "守锅边勤翻；咸了加少量热水稀释再收"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "糖色苦",
+      "advice": "炒过头救不回，倒掉重炒别硬用；宁浅勿深，颜色不够靠老抽补"
+    },
+    {
+      "symptom": "肉柴",
+      "advice": "冷水炖或时间不够；必须开水，小火足40分钟，筷子扎不透就再炖"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "生抽老抽都咸，盐最后尝味再放；咸了加热水稀释重新收汁"
+    },
+    {
+      "symptom": "汁挂不上",
+      "advice": "汤太多没收浓；开盖大火边翻边收到汁能挂勺"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

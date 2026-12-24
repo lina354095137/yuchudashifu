@@ -1,0 +1,93 @@
+{
+  "recipe_id": "r010",
+  "name": "黄瓜炒蛋",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "黄瓜",
+      "amount": "1根",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "3个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "1瓣",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "黄瓜洗净切薄片，不用去皮",
+    "鸡蛋打散加一点点盐",
+    "蒜切片"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒油，油热倒蛋液，划散炒到基本凝固就盛出备用。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "蛋块蓬松、刚凝固还嫩",
+      "common_fail": "蛋炒老",
+      "rescue": "立刻盛出，回锅只拌匀"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里补少许油，下蒜片爆香，倒黄瓜片大火快炒约30秒。先别放盐，盐会让黄瓜哗哗出水。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "黄瓜片颜色变亮、稍微变软还脆",
+      "common_fail": "炒久或早放盐，出一锅水",
+      "rescue": "开大火收一收汁，赶紧进行下一步"
+    },
+    {
+      "idx": 3,
+      "instruction": "把鸡蛋倒回来，这时再加盐，翻匀立刻关火装盘。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "蛋和黄瓜拌匀、锅底基本没积水",
+      "common_fail": "回锅久炒黄瓜软塌",
+      "rescue": "翻匀就出锅，动作要快"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "黄瓜出水多",
+      "advice": "炒太久或盐放早了；下次大火30秒断生、临出锅才放盐"
+    },
+    {
+      "symptom": "鸡蛋老",
+      "advice": "先炒到刚凝固就盛出，回锅只翻匀不续炒"
+    },
+    {
+      "symptom": "味道寡淡",
+      "advice": "出锅前补一点点盐翻匀，或加几滴香油提香"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

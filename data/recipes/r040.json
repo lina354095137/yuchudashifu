@@ -1,0 +1,99 @@
+{
+  "recipe_id": "r040",
+  "name": "小米粥",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "小米",
+      "amount": "半碗（约80克）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水",
+      "amount": "米的12倍左右（约1升）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "南瓜或红薯",
+      "amount": "一小块切丁",
+      "substitutable": true,
+      "substitute": "不放就是纯小米粥"
+    }
+  ],
+  "prep_steps": [
+    "小米淘洗一两遍就行，别使劲搓，营养在表层",
+    "想加南瓜或红薯的话去皮切小丁备用",
+    "烧一壶开水备着，粥稠了随时补热水"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里放足量清水，大火烧开。水开后再下小米，这样不容易糊底。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水大滚、米粒下锅后随水打转",
+      "common_fail": "冷水下米又不搅，米沉底粘锅",
+      "rescue": "赶紧用勺子贴底搅散；已经闻到糊味就关火别铲底，舀上层换锅"
+    },
+    {
+      "idx": 2,
+      "instruction": "再次煮开后转小火，盖子留条缝。加南瓜丁的话现在放。",
+      "fire_hint": "小火微微冒泡",
+      "duration_sec": null,
+      "done_cue": "锅面平静微沸、不再往上扑",
+      "common_fail": "盖太严或火太大，米汤扑得满灶台",
+      "rescue": "立刻揭盖转小火，扑出来就把灶擦干净防煳味；锅边架根筷子再盖也能防扑"
+    },
+    {
+      "idx": 3,
+      "instruction": "小火熬25分钟，每隔几分钟用勺子贴着锅底搅一圈。人别走开。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "米粒开花、粥汤金黄微稠、表面起米油",
+      "common_fail": "不搅锅，米沉底糊锅",
+      "rescue": "闻到糊味马上关火，千万别铲锅底，把上面没糊的舀到另一个锅里继续煮"
+    },
+    {
+      "idx": 4,
+      "instruction": "看稠度：太稠就分次加热水，每次小半碗，搅匀再煮开。合适就关火焖5分钟。",
+      "fire_hint": "小火→关火",
+      "duration_sec": null,
+      "done_cue": "粥能顺畅流动、挂勺但不结坨",
+      "common_fail": "水放少了越熬越干，快成饭",
+      "rescue": "分次加热水补救，边加边搅匀煮开；别加冷水，米会回生"
+    },
+    {
+      "idx": 5,
+      "instruction": "关火后盖盖焖5分钟再盛，米油更厚、口感更糯。",
+      "fire_hint": "关火焖",
+      "duration_sec": null,
+      "done_cue": "表面结一层薄薄的米油皮",
+      "common_fail": "熬好一直敞着晾，粥变稠结块",
+      "rescue": "吃前加一点热水搅匀回温即可"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "糊底、有焦糊味",
+      "advice": "马上关火，千万别铲锅底，把上面没糊的部分舀出来换锅继续煮；糊味重就如实说这锅救不回来了"
+    },
+    {
+      "symptom": "粥太稠、快成饭",
+      "advice": "分次加热水，每次小半碗，边加边搅匀煮开；别加冷水"
+    },
+    {
+      "symptom": "扑锅、米汤溢出来",
+      "advice": "转小火、盖子留缝或架根筷子；溢出的米汤及时擦掉，免得烧焦发味"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。熬粥容易扑锅和糊底，人尽量守在灶边，隔几分钟贴底搅一圈。"
+}

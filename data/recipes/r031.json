@@ -1,0 +1,142 @@
+{
+  "recipe_id": "r031",
+  "name": "蚂蚁上树",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "粉丝",
+      "amount": "2把",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "猪肉末",
+      "amount": "100克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "郫县豆瓣酱",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "老抽",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱",
+      "amount": "1根切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "2片切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "2瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "粉丝温水泡软后切成三段",
+    "郫县豆瓣酱剁碎",
+    "葱姜蒜切末"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅中油热后下肉馅煸炒，炒到肉末变白散开。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉末全部变白、粒粒松散无粉色",
+      "common_fail": "肉末结团",
+      "rescue": "用铲子边压边炒打散"
+    },
+    {
+      "idx": 2,
+      "instruction": "加料酒和剁碎的豆瓣酱，煸出红油后加葱姜蒜末炒香。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "油色红亮、酱香蒜香明显",
+      "common_fail": "火大豆瓣酱炒糊",
+      "rescue": "酱糊了就换锅重来，别把糊味留给粉丝"
+    },
+    {
+      "idx": 3,
+      "instruction": "放生抽、老抽和少许盐炒匀，倒适量清水烧开，下粉丝翻炒。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "粉丝开始变软、颜色染上酱色",
+      "common_fail": "水加太少粉丝还没软就干锅",
+      "rescue": "少量多次补热水，边翻边补"
+    },
+    {
+      "idx": 4,
+      "instruction": "持续翻炒到粉丝软透亮、水分基本被吸干即可出锅。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "粉丝晶莹透亮、锅底基本无明水",
+      "common_fail": "炒太久粉丝碎成糊",
+      "rescue": "粉丝一透亮就出锅，余温还会继续吸水"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "粉丝粘锅成坨",
+      "advice": "水少火大或翻炒不及时；补少量热水、勤翻动，用不粘锅更稳"
+    },
+    {
+      "symptom": "粉丝夹生",
+      "advice": "泡发不足或水太少；补热水盖盖焖1-2分钟再收干"
+    },
+    {
+      "symptom": "过咸",
+      "advice": "豆瓣酱生抽老抽都带盐，盐要少放或不放；咸了拌入少量泡软粉丝再炒"
+    },
+    {
+      "symptom": "肉末腥",
+      "advice": "没炒到变白就加酱；先炒白再烹料酒"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

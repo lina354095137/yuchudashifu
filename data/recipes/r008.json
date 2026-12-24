@@ -1,0 +1,86 @@
+{
+  "recipe_id": "r008",
+  "name": "蒜蓉油麦菜",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "油麦菜",
+      "amount": "1把约300克",
+      "substitutable": true,
+      "substitute": "生菜/莴笋叶"
+    },
+    {
+      "name": "蒜",
+      "amount": "4瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "油麦菜洗净切两段，沥干水分",
+    "蒜切末，分成两半：一半炝锅，一半出锅前放"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒油，小火下一半蒜末爆香。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "蒜末微黄出香",
+      "common_fail": "蒜糊发苦",
+      "rescue": "捞掉换新，火调小"
+    },
+    {
+      "idx": 2,
+      "instruction": "转最大火，倒入油麦菜快速翻炒30-60秒。叶子菜就得猛火快炒，火小马上出水。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "叶子刚塌软、颜色还翠绿",
+      "common_fail": "火小出水、炒久发黑",
+      "rescue": "开大火快炒收水汽；已经发黑就赶紧出锅止损"
+    },
+    {
+      "idx": 3,
+      "instruction": "加盐，撒剩下的一半生蒜末，翻两下立刻关火装盘。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "盐翻匀、生蒜香出来",
+      "common_fail": "炒太久整锅发黑",
+      "rescue": "立刻关火盛出，下次掐表30-60秒"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "出一锅水",
+      "advice": "火太小或菜没沥干；下次沥干水、最大火快炒，这次开大火收一收"
+    },
+    {
+      "symptom": "叶子发黑",
+      "advice": "炒过头了，赶紧出锅；下次30-60秒内解决战斗"
+    },
+    {
+      "symptom": "蒜味不足",
+      "advice": "出锅前补一点生蒜末翻匀，生蒜香气更冲"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

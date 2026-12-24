@@ -1,0 +1,133 @@
+{
+  "recipe_id": "r032",
+  "name": "西葫芦炒肉片",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "西葫芦",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "猪瘦肉",
+      "amount": "150克",
+      "substitutable": true,
+      "substitute": "梅花肉更嫩"
+    },
+    {
+      "name": "盐",
+      "amount": "2勺（杀水用）+少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "老抽",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "胡椒粉",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蚝油",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "淀粉",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "2瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "小米辣",
+      "amount": "1个",
+      "substitutable": true,
+      "substitute": "不吃辣可不放"
+    },
+    {
+      "name": "油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "西葫芦去瓤切条，加2勺盐腌10分钟杀水，再用清水洗掉盐分挤干",
+    "肉切薄片，加盐、老抽、胡椒粉和一点油腌5分钟",
+    "调碗汁：1勺生抽+半勺蚝油+一点老抽+淀粉水搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "热锅热油下肉片快速翻炒到变色，加蒜片和小米辣炒香。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "肉片全部变色、没有明显粉色生肉面",
+      "common_fail": "火小炒久肉片老",
+      "rescue": "变色就进行下一步；不放心就看肉片断面颜色是否一致"
+    },
+    {
+      "idx": 2,
+      "instruction": "下挤干水的西葫芦大火快炒到断生。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "西葫芦条颜色变透亮、稍稍变软仍带脆感",
+      "common_fail": "炒出一锅水",
+      "rescue": "水多就先把菜拨到锅边滗掉水，或直接大火加速收干；下次务必盐杀水后挤干"
+    },
+    {
+      "idx": 3,
+      "instruction": "淋入碗汁快速炒匀，汁裹住食材即可出锅。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "芡汁明亮、薄薄挂在西葫芦和肉片上",
+      "common_fail": "碗汁久放淀粉沉底没搅匀",
+      "rescue": "下锅前再搅一下碗汁；生抽蚝油已咸，别再额外加盐"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "炒出一锅水",
+      "advice": "西葫芦没杀水或火不够大；提前盐腌10分钟杀水挤干+全程大火快炒"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "杀水后没洗盐、或碗汁之外又加盐；腌后清水洗掉盐分，生抽蚝油已咸盐要少放"
+    },
+    {
+      "symptom": "肉片老",
+      "advice": "切太厚或炒太久；切薄片、变色即下一环节"
+    },
+    {
+      "symptom": "西葫芦软烂",
+      "advice": "炒过头；断生带脆就淋汁出锅"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

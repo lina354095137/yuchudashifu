@@ -1,0 +1,176 @@
+{
+  "recipe_id": "r004",
+  "name": "宫保鸡丁",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 3,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "鸡腿",
+      "amount": "1个",
+      "substitutable": true,
+      "substitute": "鸡胸肉，但鸡腿更嫩"
+    },
+    {
+      "name": "干红辣椒",
+      "amount": "6根",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "花椒",
+      "amount": "20粒",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱白",
+      "amount": "1段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "2片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "2瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "炸花生米",
+      "amount": "1小把",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "米醋",
+      "amount": "适量",
+      "substitutable": true,
+      "substitute": "香醋"
+    },
+    {
+      "name": "黄酒",
+      "amount": "适量",
+      "substitutable": true,
+      "substitute": "料酒"
+    },
+    {
+      "name": "生抽",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干淀粉",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "辣椒油",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "鸡腿去骨去皮，用刀背拍松，切成1.5厘米的小丁",
+    "姜蒜切片，葱白切圈",
+    "鸡丁加黄酒和盐抓到黏黏的，再加干淀粉抓匀",
+    "调料汁：糖、米醋、料酒、生抽、盐加一点水，把葱姜蒜也放进去泡着"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒油，油温七成热（油面波动、微冒烟）下鸡丁。刚下去先别翻动，让它定型再炒，这样不粘。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "鸡丁表面全部变白",
+      "common_fail": "一下锅就翻，粘锅破皮",
+      "rescue": "停手等几秒定型再推；鸡肉不确定熟没熟就切开一块看看，里面还粉红就多炒一会儿"
+    },
+    {
+      "idx": 2,
+      "instruction": "鸡丁变白后盛出备用。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "鸡丁都盛出来了",
+      "common_fail": "在锅里放着余温继续加热变老",
+      "rescue": "赶紧盛出来就行"
+    },
+    {
+      "idx": 3,
+      "instruction": "锅里留余油，转中小火下花椒和干辣椒，慢慢炒出香味。火太大辣椒秒糊。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "辣椒颜色变深、麻辣香味出来",
+      "common_fail": "辣椒花椒炒糊发苦",
+      "rescue": "糊了就捞掉换新的重炒，别将就用"
+    },
+    {
+      "idx": 4,
+      "instruction": "把料汁里的葱姜蒜捞进锅炒10秒，鸡丁回锅转大火炒30秒。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "鸡丁裹上香味、葱姜蒜出香",
+      "common_fail": "回锅炒久鸡肉老",
+      "rescue": "大火快炒，动作麻利"
+    },
+    {
+      "idx": 5,
+      "instruction": "倒入整碗料汁，大火翻匀收汁，看着油亮就淋点辣椒油。关火前才放花生米，翻两下出锅，花生才脆。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汁浓油亮裹住鸡丁，花生最后拌入",
+      "common_fail": "花生早放被汁泡软",
+      "rescue": "这次没法救脆了，下次记住关火前再放"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "鸡丁粘锅",
+      "advice": "下锅先别动，等定型再推；锅要先烧热"
+    },
+    {
+      "symptom": "辣椒花椒糊了发苦",
+      "advice": "捞掉糊的换新料，用中小火重炒"
+    },
+    {
+      "symptom": "花生不脆",
+      "advice": "只能下次改进：关火前最后一刻再放花生"
+    },
+    {
+      "symptom": "鸡肉发柴",
+      "advice": "下次用鸡腿并抓黏上浆，炒制时间缩短；这次裹汁吃会好一些"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

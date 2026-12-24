@@ -1,0 +1,119 @@
+{
+  "recipe_id": "r005",
+  "name": "酸辣土豆丝",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "土豆",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干辣椒",
+      "amount": "3个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "2瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白醋",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "青椒丝",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "土豆去皮切细丝，尽量粗细均匀",
+    "土豆丝用清水淘洗3-4遍，或泡10分钟去淀粉，然后沥干",
+    "干辣椒用温水泡软剪段，蒜切片",
+    "烧一锅水，加半勺盐和1小勺白醋备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "水开后下土豆丝焯30秒，马上捞出过冷水，沥干。加盐和白醋能让土豆丝更脆。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "土豆丝略微变透明但还硬挺",
+      "common_fail": "焯太久变软烂",
+      "rescue": "已经软了就缩短后面炒的时间，赶紧出锅"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅烧热倒油，下泡软的干辣椒和蒜片，小火煸出香味。辣椒泡过水不容易糊。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "辣椒香味出来、颜色红亮不发黑",
+      "common_fail": "干辣椒直接下热油秒糊",
+      "rescue": "糊了捞掉换新的，先用温水泡软再煸"
+    },
+    {
+      "idx": 3,
+      "instruction": "转最大火，倒入土豆丝（和青椒丝）快速翻炒，全程大火快炒。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "土豆丝油亮、断生但还脆；拿不准就夹一根尝尝，还生硬就多炒一会儿",
+      "common_fail": "火小炒久，土豆丝变面不脆",
+      "rescue": "把火开大快速翻炒，别再添水"
+    },
+    {
+      "idx": 4,
+      "instruction": "加盐调味，出锅前沿锅边烹入剩下的白醋，翻两下立刻关火装盘。锅边高温能把醋香激出来。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "醋香扑鼻、翻匀即出锅",
+      "common_fail": "醋早放酸味挥发没了",
+      "rescue": "出锅前再沿锅边补一点点醋"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "土豆丝粘成一团",
+      "advice": "淀粉没洗净，下次多淘洗几遍并沥干；这次加一点点热水炒散"
+    },
+    {
+      "symptom": "不脆发面",
+      "advice": "焯水或炒制过头了，下次焯30秒就捞、全程大火快炒"
+    },
+    {
+      "symptom": "干辣椒糊了发苦",
+      "advice": "捞掉糊辣椒，下次温水泡软再小火煸"
+    },
+    {
+      "symptom": "不够酸",
+      "advice": "出锅前沿锅边再烹一点白醋，别早早倒进锅里煮"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

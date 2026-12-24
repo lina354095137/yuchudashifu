@@ -1,0 +1,106 @@
+{
+  "recipe_id": "r029",
+  "name": "煎带鱼",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "带鱼",
+      "amount": "2条切段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干淀粉",
+      "amount": "2勺（薄裹用）",
+      "substitutable": true,
+      "substitute": "干面粉"
+    },
+    {
+      "name": "油",
+      "amount": "约半杯（比平时炒菜多）",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "带鱼收拾干净切6厘米段，表面划几刀便于入味但不要切断",
+    "加料酒和盐腌5-10分钟",
+    "煎前用厨房纸把鱼段表面彻底吸干"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "腌好的带鱼薄薄裹一层干淀粉，把多余的粉抖掉。",
+      "fire_hint": "无",
+      "duration_sec": null,
+      "done_cue": "鱼段表面只有薄薄一层粉、看不到厚粉块",
+      "common_fail": "粉裹太厚，煎出来一层硬壳",
+      "rescue": "抖不干净就用厨房纸轻拍掉多余粉"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅烧热倒油，烧到六成热（筷子插入周围冒小泡），放入带鱼中火煎，每面约3-4分钟。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "两面金黄、鱼段边缘微焦定型",
+      "common_fail": "没吸干水分或锅没热就下鱼，粘锅破皮",
+      "rescue": "粘锅别硬铲，先关小火等贴着的一面煎定型再轻轻推动"
+    },
+    {
+      "idx": 3,
+      "instruction": "一面煎定型再翻面，另一面同样煎到金黄。不确定熟没熟就切开一段最厚的看断面。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "两面金黄，切开最厚处鱼肉全白、贴骨无血水",
+      "common_fail": "急着翻面鱼皮破损；火太大外焦内生",
+      "rescue": "切开最厚处看断面有没有血水/粉色，不确定再煎一会儿；外焦内生就转小火加盖焖2分钟"
+    },
+    {
+      "idx": 4,
+      "instruction": "煎好夹出放在厨房纸上吸掉多余油，装盘。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "鱼段干爽不汪油",
+      "common_fail": "直接装盘底部积油",
+      "rescue": "垫厨房纸吸油1分钟再装盘"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "粘锅破皮",
+      "advice": "鱼没吸干、锅没烧热或急着翻面；吸干水分、热锅热油、一面定型再翻，粘住先小火等定型"
+    },
+    {
+      "symptom": "外焦内生",
+      "advice": "火太大表面先焦；转小火加盖焖2分钟，切开最厚处看断面有没有血水/粉色，不确定再煎一会儿"
+    },
+    {
+      "symptom": "腥味重",
+      "advice": "腹内黑膜没去净或没腌；清洗时刮净黑膜，料酒盐腌足5分钟"
+    },
+    {
+      "symptom": "裹粉成硬壳",
+      "advice": "淀粉裹太厚；薄裹抖净，宁可少不可多"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

@@ -1,0 +1,98 @@
+{
+  "recipe_id": "r024",
+  "name": "香煎鸡胸肉",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "鸡胸肉",
+      "amount": "1块约250克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "黑胡椒",
+      "amount": "适量",
+      "substitutable": true,
+      "substitute": "白胡椒粉"
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "鸡胸横刀片成约1.5厘米厚的均匀厚片",
+    "用刀背轻轻拍松，煎后更嫩",
+    "加盐、黑胡椒、料酒腌15分钟",
+    "下锅前用厨房纸把表面吸干"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "平底锅中火烧热，放少量油，放入鸡胸片每面煎3-4分钟。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "两面金黄、按压肉片感觉紧实有弹性",
+      "common_fail": "火太大外面焦了里面还没熟",
+      "rescue": "表面过早上色就转小火，加盖焖着煎"
+    },
+    {
+      "idx": 2,
+      "instruction": "关火盖盖再焖3分钟，用余温把中心焖透。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "肉片中心摸起来烫、按压回弹",
+      "common_fail": "省略焖制中心夹生",
+      "rescue": "宁可多焖2分钟也别急着出锅"
+    },
+    {
+      "idx": 3,
+      "instruction": "出锅前切开最厚的一片看断面：肉全白、没有粉色和血水才算好。",
+      "fire_hint": "无",
+      "duration_sec": null,
+      "done_cue": "断面颜色均匀全白、无粉色无血水",
+      "common_fail": "凭时间判断熟度不可靠",
+      "rescue": "我看不准熟没熟，切开最厚处看断面有没有血水/粉色，不确定再煎一会儿，有粉色就回锅再煎"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "口感柴",
+      "advice": "煎过头或没拍松；严格每面3-4分钟+焖3分钟，煎前刀背拍松、腌时抓一点水"
+    },
+    {
+      "symptom": "外焦内生",
+      "advice": "火太大；转小火加盖焖煎，切开最厚处看断面有没有血水/粉色，不确定再煎一会儿"
+    },
+    {
+      "symptom": "粘锅",
+      "advice": "锅没热或表面带水下锅；热锅再放肉、厨房纸吸干，粘住等定型再翻"
+    },
+    {
+      "symptom": "不入味",
+      "advice": "腌制时间不足；至少腌15分钟，厚片先拍松再腌"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

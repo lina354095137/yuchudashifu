@@ -1,0 +1,136 @@
+{
+  "recipe_id": "r027",
+  "name": "番茄牛腩",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "牛腩",
+      "amount": "500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "番茄",
+      "amount": "3个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "洋葱",
+      "amount": "半个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "番茄沙司",
+      "amount": "2勺",
+      "substitutable": true,
+      "substitute": "番茄膏1勺"
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "少量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "冰糖",
+      "amount": "几粒",
+      "substitutable": true,
+      "substitute": "可不放"
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "牛腩洗净切块",
+    "番茄顶部划十字烫水去皮切小块",
+    "洋葱切碎、姜切片"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "牛腩冷水下锅焯水，煮出血沫后捞出冲净备用。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "血沫充分析出、肉块表面变色",
+      "common_fail": "热水下锅，血沫锁在肉里汤发腥",
+      "rescue": "焯完再用温水把肉块表面沫子冲洗干净"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里放适量油，下冰糖、姜片和洋葱小火炒出香味，倒入番茄翻炒到大量出水。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "番茄炒软出沙、锅里汤汁明显变多变红",
+      "common_fail": "番茄没炒透就下肉，汤色寡淡",
+      "rescue": "多炒几分钟把番茄炒到出沙再继续"
+    },
+    {
+      "idx": 3,
+      "instruction": "倒入牛腩，加番茄沙司2勺、生抽和少量料酒翻炒均匀，加热水没过食材，大火烧开转小火慢炖1小时。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "筷子能扎进牛腩块、肉块边缘微微散开",
+      "common_fail": "中途水干了没补，糊底",
+      "rescue": "水不够就补热水，千万别加冷水让肉发紧"
+    },
+    {
+      "idx": 4,
+      "instruction": "放盐后再炖20-30分钟，尝一块肉软烂适口即可出锅。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "牛腩用筷子稍用力就能分开、汤汁红浓",
+      "common_fail": "盐放太早肉不易炖烂",
+      "rescue": "盐一定后放；已经早放了就延长炖煮时间补救"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "牛肉咬不动",
+      "advice": "炖的时间不够或中途加了冷水；补热水小火再炖20-30分钟"
+    },
+    {
+      "symptom": "汤不够浓",
+      "advice": "番茄没炒出沙或水加太多；开盖中火收一收，或补1勺番茄沙司"
+    },
+    {
+      "symptom": "糊底",
+      "advice": "长时间炖煮忘看火；炖时定个闹钟，水少补热水"
+    },
+    {
+      "symptom": "太酸",
+      "advice": "番茄偏生酸味重；加几粒冰糖或1小勺糖中和"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

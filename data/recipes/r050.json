@@ -1,0 +1,108 @@
+{
+  "recipe_id": "r050",
+  "name": "鸡蛋饼",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "面粉",
+      "amount": "1小碗（约100克）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水",
+      "amount": "约150毫升，分次加",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "一小撮",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "每张饼1小勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "小葱",
+      "amount": "2根切葱花",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "面粉放盆里，先加一半水搅成稠糊，把疙瘩搅开，再加剩下的水",
+    "磕入鸡蛋搅匀，加一小撮盐和葱花，调成能顺畅流动的稀糊，舀起呈线状流下",
+    "糊太稠就再加点水；调好静置5分钟更好摊"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "平底锅小火烧热，刷1小勺薄油。舀一勺面糊倒进锅，立刻端起锅转一圈让糊铺满。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "面糊铺成均匀薄圆饼",
+      "common_fail": "锅太热糊一下锅就凝住，摊不开厚一坨",
+      "rescue": "把锅离火降温十几秒再倒糊；这张厚了就当厚饼煎，多焖一会儿"
+    },
+    {
+      "idx": 2,
+      "instruction": "小火煎1～2分钟，看到边缘翘起、表面基本凝固再翻面。别急着翻。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "边缘微微翘起发黄、晃动锅饼能整体滑动",
+      "common_fail": "翻太早，饼没定型破皮粘锅",
+      "rescue": "破了就顺势炒散当鸡蛋碎吃；下次一定等边缘翘起、晃锅能动再翻"
+    },
+    {
+      "idx": 3,
+      "instruction": "翻面再煎1分钟。怕中间夹生就加盖焖30秒，用铲子按压中心感觉结实即可。",
+      "fire_hint": "小火，可加盖",
+      "duration_sec": null,
+      "done_cue": "两面金黄、按压中心不塌陷不流糊",
+      "common_fail": "火太大外焦内生，中间还是稀糊",
+      "rescue": "转小火加盖焖1分钟；外面已焦就盖锡纸或盘子挡一下再焖"
+    },
+    {
+      "idx": 4,
+      "instruction": "出锅切块。剩下的糊每张重复：刷薄油、倒糊转匀、边缘翘起再翻。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "每张饼薄厚均匀、熟透金黄",
+      "common_fail": "连着摊不补油，后面几张粘锅",
+      "rescue": "每张前都刷一点薄油；粘了就关小火等定型再轻轻铲"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "粘锅破皮",
+      "advice": "多半是翻太早或油太少；关小火等定型再轻铲，破了当炒蛋碎吃；下次边缘翘起、晃锅能动再翻"
+    },
+    {
+      "symptom": "中间夹生、外焦内生",
+      "advice": "转小火加盖焖1分钟，按压中心结实不流糊再出锅；拿不准就切开看断面，宁可多焖"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "配白粥或牛奶吃分摊咸味；下次盐只放一小撮，葱花本身有香味不需要重盐"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。饼要两面金黄、中心按压结实再吃，拿不准切开看断面有没有生糊。"
+}

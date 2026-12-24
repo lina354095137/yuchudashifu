@@ -1,0 +1,123 @@
+{
+  "recipe_id": "r049",
+  "name": "葱油拌面",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "面条",
+      "amount": "1～2人份（约150～200克，细面最好）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "小葱",
+      "amount": "一大把（约8～10根）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "4～5勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "老抽",
+      "amount": "半勺",
+      "substitutable": true,
+      "substitute": "上色用，不放颜色浅些"
+    },
+    {
+      "name": "白糖",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "熟白芝麻",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "小葱洗净彻底晾干或擦干，切长段，葱白葱绿分开；带水下油锅会溅油",
+    "调汁：生抽2勺、老抽半勺、糖1勺放小碗里搅匀备用",
+    "烧一壶水煮面用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里倒4～5勺油，冷油就下葱白段，开小火慢慢熬。葱绿过两分钟再下。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "葱段周围冒细密小泡、慢慢变软",
+      "common_fail": "大火或热油猛炸，葱外面焦了里面还没香",
+      "rescue": "立刻转小火；已经发黑发苦就捞出糊葱，换新葱冷油重熬"
+    },
+    {
+      "idx": 2,
+      "instruction": "小火继续熬5～8分钟，勤翻动。葱段变焦黄发脆就捞出，别等到发黑。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "葱段金黄偏褐、闻着浓香不苦",
+      "common_fail": "熬过头葱发黑，油带苦味",
+      "rescue": "糊葱千万别拌进面里；苦味轻就用新葱重熬一份油，苦重这锅油弃用重来"
+    },
+    {
+      "idx": 3,
+      "instruction": "关火让油稍凉一分钟，把调好的汁倒进葱油里，小火加热到冒小泡搅匀就关火。",
+      "fire_hint": "小火，随即关火",
+      "duration_sec": null,
+      "done_cue": "酱汁冒细泡、糖化开、香味冲鼻",
+      "common_fail": "汁倒进滚油里飞溅烫手，或久煮酱汁发苦",
+      "rescue": "先关火降温再倒汁；溅到了立刻离灶冲凉水"
+    },
+    {
+      "idx": 4,
+      "instruction": "另起锅烧水煮面，按包装时间煮好。捞出沥干水，趁热放进大碗。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "面条无硬芯、沥水后不滴汤",
+      "common_fail": "面煮过头或沥不干，拌出来湿坨坨",
+      "rescue": "坨了淋一点葱油先挑散；下次掐表煮、沥干再拌"
+    },
+    {
+      "idx": 5,
+      "instruction": "把葱油汁浇在面上，快速拌匀。铺上炸葱段、撒芝麻就能吃。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "根根面条油亮上色、葱香浓郁",
+      "common_fail": "汁一次全倒，太咸",
+      "rescue": "先倒三分之二拌匀尝味；咸了就再煮一点白面拌进去"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "葱熬糊发苦",
+      "advice": "糊葱捞掉别拌进面；油微苦可换新葱冷油重熬，苦味重就整锅油弃用重来，别心疼"
+    },
+    {
+      "symptom": "面条坨了",
+      "advice": "淋一点葱油趁热用筷子挑散；下次按包装时间煮、沥干立刻拌"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "再煮一小份白面拌进去分摊咸味；下次葱油汁先倒三分之二，尝味再补"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。葱一定要擦干再下油锅，防止溅油烫伤；熬葱油全程小火并守在灶边。"
+}

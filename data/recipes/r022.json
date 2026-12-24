@@ -1,0 +1,119 @@
+{
+  "recipe_id": "r022",
+  "name": "清蒸鲈鱼",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "鲈鱼",
+      "amount": "1条约500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱",
+      "amount": "2根",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "1块",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒸鱼豉油",
+      "amount": "2勺",
+      "substitutable": true,
+      "substitute": "生抽1勺+糖少许+热水1勺调开"
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "鲈鱼去鳞去内脏洗净，鱼背厚肉处划一刀",
+    "葱姜切丝，留两片姜垫鱼身",
+    "鱼身抹少许料酒和盐腌10分钟",
+    "盘底架两根筷子把鱼架空，受热更均匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "蒸锅水烧开上汽后，把鱼连盘放入，大火蒸8分钟（鱼每重100克约多蒸1分钟）。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "鱼肉看起来变白、筷子能轻松插进厚肉处",
+      "common_fail": "冷水上锅蒸，鱼肉又老又腥",
+      "rescue": "务必等水开上汽再放鱼，计时从上汽后开始"
+    },
+    {
+      "idx": 2,
+      "instruction": "关火不开盖再焖2-5分钟，用余温把中心焖透。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "掀开鱼背最厚处看贴骨没有血水",
+      "common_fail": "焖太久鱼肉变老",
+      "rescue": "不确定就掀开鱼背最厚处看贴骨有没有血水，有就再蒸2分钟"
+    },
+    {
+      "idx": 3,
+      "instruction": "取出鱼，倒掉盘里的腥水，拣掉垫鱼的姜片，铺上葱姜丝。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "盘中基本没有积水",
+      "common_fail": "留着蒸鱼水，腥味全在里面",
+      "rescue": "忘了倒就把鱼小心挪到干净盘子再铺葱丝"
+    },
+    {
+      "idx": 4,
+      "instruction": "另起小锅把2勺油烧到微微冒烟，浇在葱姜丝上激出香味，最后沿盘边淋蒸鱼豉油。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "葱丝被热油烫得滋滋响、香气冒出",
+      "common_fail": "豉油直接浇在鱼身上齁咸",
+      "rescue": "豉油沿盘边淋，吃的时候蘸汁；咸了可蘸汁少一点"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "鱼肉老",
+      "advice": "蒸过头或没等上汽就计时；500克鱼大火8分钟+焖2-5分钟即可，宁短勿长，不够可回蒸"
+    },
+    {
+      "symptom": "腥味重",
+      "advice": "没倒蒸鱼水、没去净腹内黑膜；倒掉腥水换新盘，热油姜葱多激一遍"
+    },
+    {
+      "symptom": "贴骨带血水",
+      "advice": "鱼偏大或时间不足；掀开鱼背最厚处检查，有血水就回锅再蒸2分钟"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "豉油浇太多；沿盘边少量淋，蘸食可控咸度"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

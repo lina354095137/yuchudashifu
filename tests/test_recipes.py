@@ -185,7 +185,17 @@ def test_roundtrip_identity(fixture_dict):
 class TestLibrary:
     def test_load_library_skips_fixture_files(self):
         lib = load_library(RECIPE_DIR)
-        assert len(lib) == 0  # 目录里只有 _fixture.json，默认全部跳过
+        # 目录内 50 道真实菜谱（飞书结构化表导入）+ _fixture.json 夹具；
+        # 夹具必须被跳过，绝不混入可荐菜列表。
+        assert len(lib) == 50
+        names = {r.name for r in lib.all()}
+        assert "测试夹具番茄炒蛋" not in names
+        assert "番茄炒蛋" in names
+        # 全部为本地来源、未实测（照实标注，不修饰）
+        assert all(r.source == "local" for r in lib.all())
+        assert all(r.tested is False for r in lib.all())
+        # 每道菜都必须有食材与步骤（B1 入库硬条件）
+        assert all(r.ingredients and r.steps for r in lib.all())
 
     def test_load_library_aggregates_errors(self, tmp_path):
         good = tmp_path / "a.json"

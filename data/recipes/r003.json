@@ -1,0 +1,170 @@
+{
+  "recipe_id": "r003",
+  "name": "鱼香肉丝",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 3,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "猪肉丝",
+      "amount": "200克",
+      "substitutable": true,
+      "substitute": "里脊或梅花肉"
+    },
+    {
+      "name": "玉兰片（笋）",
+      "amount": "适量",
+      "substitutable": true,
+      "substitute": "莴笋丝"
+    },
+    {
+      "name": "木耳",
+      "amount": "一小把提前泡发",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "胡萝卜",
+      "amount": "半根",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "青椒",
+      "amount": "半个",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "豆瓣酱",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "醋",
+      "amount": "4勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "1小勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "玉米淀粉",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香油",
+      "amount": "几滴",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "肉、笋、胡萝卜、木耳、青椒都切成丝，蒜切末",
+    "肉丝加水淀粉抓匀，腌十几分钟",
+    "笋丝下开水锅焯几分钟捞出备用",
+    "调碗汁：2勺糖+2勺生抽+1小勺盐+4勺醋+适量淀粉+半碗清水，搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里倒油烧热，下肉丝煸炒到发白就盛出来。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉丝表面全部变白",
+      "common_fail": "没上浆或炒太久，肉发柴",
+      "rescue": "赶紧盛出，后面靠碗汁裹一层润口感"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里留底油，转小火下豆瓣酱和蒜末，慢慢炒出香味和红油。火大了酱容易糊。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "油变红、闻到酱香",
+      "common_fail": "豆瓣酱炒糊发苦",
+      "rescue": "糊了就关火换锅重新炒酱，别把糊味带进菜里"
+    },
+    {
+      "idx": 3,
+      "instruction": "把肉丝和笋丝倒回锅里，翻炒均匀。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉丝笋丝都裹上红油",
+      "common_fail": "翻炒不匀有的地方没味",
+      "rescue": "多翻几下让酱色裹匀"
+    },
+    {
+      "idx": 4,
+      "instruction": "下木耳丝炒匀，再下胡萝卜丝（和青椒丝）炒匀。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "配菜都裹上酱色、胡萝卜稍软",
+      "common_fail": "配菜炒太久出水",
+      "rescue": "保持中大火快点翻，别磨蹭"
+    },
+    {
+      "idx": 5,
+      "instruction": "碗汁搅一搅倒进锅里，大火烧开翻匀，汁变稠裹住食材就关火，淋几滴香油装盘。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤汁浓稠红亮、酸甜香扑鼻",
+      "common_fail": "不够鱼香味，糖醋比例失衡",
+      "rescue": "按糖2醋4的比例补：偏酸补点糖，偏甜补点醋，尝着调"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "没有鱼香味",
+      "advice": "多半糖醋失衡，按糖2:醋4补调，再确认豆瓣酱和蒜末炒香了"
+    },
+    {
+      "symptom": "肉丝柴",
+      "advice": "下次水淀粉上浆腌够时间、一变色就盛出；这次靠碗汁裹润"
+    },
+    {
+      "symptom": "酱糊了发苦",
+      "advice": "别铲锅底，把上层菜盛出换锅；炒酱一定用小火"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "加一点热水和少许糖炒开，配米饭吃"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

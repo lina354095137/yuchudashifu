@@ -1,0 +1,135 @@
+{
+  "recipe_id": "r048",
+  "name": "西红柿鸡蛋面",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "面条",
+      "amount": "1人份（约100～150克，挂面或鲜面都行）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "番茄",
+      "amount": "2个中等大小",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水",
+      "amount": "两大碗（约600毫升）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量，边尝边加",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "番茄酸就放一点"
+    },
+    {
+      "name": "小葱",
+      "amount": "1根切葱花",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "生抽",
+      "amount": "半勺",
+      "substitutable": true,
+      "substitute": "提鲜用，放了盐就少放"
+    }
+  ],
+  "prep_steps": [
+    "番茄洗净切小块，切小一点好炒化",
+    "鸡蛋磕碗里加一小撮盐打散",
+    "小葱切葱花；看一眼面条包装上写的煮制时间"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒1勺油，倒蛋液炒到刚凝固就划散盛出。别炒老。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蛋块成形、表面还嫩亮",
+      "common_fail": "蛋炒太久变干硬",
+      "rescue": "赶紧盛出，后面回锅还会再加热"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里再加1勺油，下番茄块中火翻炒，边炒边压，炒出红汁。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "番茄软塌出红汤、几乎化开",
+      "common_fail": "番茄没炒化就加水，汤清味寡不浓",
+      "rescue": "多炒两三分钟边炒边压；已加水就多煮5分钟并把番茄压碎"
+    },
+    {
+      "idx": 3,
+      "instruction": "倒入两大碗清水，大火烧开。尝一口汤，加盐和一小撮糖调好底味。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "汤翻滚、颜色红亮",
+      "common_fail": "底味没调就下面，面条吸味后不好补救",
+      "rescue": "现在补盐边加边尝；太咸就加小半碗热水"
+    },
+    {
+      "idx": 4,
+      "instruction": "下面条，立刻用筷子拨散。按包装时间煮，中间搅两次防粘底。",
+      "fire_hint": "中火保持沸腾",
+      "duration_sec": null,
+      "done_cue": "面条无硬芯、咬开断面颜色一致",
+      "common_fail": "煮太久或不搅，面条坨成一团",
+      "rescue": "坨了加一点热水用筷子挑散；下次按包装时间掐表、下锅先拨散"
+    },
+    {
+      "idx": 5,
+      "instruction": "把炒好的鸡蛋倒回锅里，煮半分钟热透。关火撒葱花出锅。",
+      "fire_hint": "中小火→关火",
+      "duration_sec": null,
+      "done_cue": "鸡蛋热透、汤面红黄相间",
+      "common_fail": "鸡蛋回锅煮太久变老",
+      "rescue": "半分钟足够，热透就关火"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "面条坨成一团",
+      "advice": "加一点热水用筷子轻轻挑散，别再久煮；下次下锅立刻拨散、按包装时间掐表"
+    },
+    {
+      "symptom": "汤太咸",
+      "advice": "分次加热水稀释，每次小半碗边加边尝；用了生抽盐就要少放"
+    },
+    {
+      "symptom": "番茄不化、汤不浓",
+      "advice": "开小火多煮5分钟，边煮边用铲背把番茄压碎；下次先把番茄炒到出红汁再加水"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。面条熟没熟夹一根咬开看断面，没有白硬芯再吃。"
+}

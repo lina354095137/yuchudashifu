@@ -1,0 +1,92 @@
+{
+  "recipe_id": "r009",
+  "name": "洋葱炒蛋",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "洋葱",
+      "amount": "1个",
+      "substitutable": true,
+      "substitute": "紫皮黄皮都行"
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "3个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "洋葱剥皮切丝或切块",
+    "鸡蛋打散，加一点点盐"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒油，油热后倒蛋液，快速划散炒到基本凝固就盛出。别炒老，一会儿还要回锅。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "蛋液凝固蓬松、还带点嫩",
+      "common_fail": "蛋炒老了",
+      "rescue": "赶紧盛出，回锅时快进快出"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里补一点油，下洋葱中火慢慢炒，炒到透明发软、边缘微微金黄，甜味才出来。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "洋葱变透明、闻着发甜不呛",
+      "common_fail": "洋葱没炒透，吃着生辣",
+      "rescue": "加一两勺水盖盖焖1-2分钟，再开盖炒干"
+    },
+    {
+      "idx": 3,
+      "instruction": "加盐（和一小撮糖）调味，把鸡蛋倒回来翻匀，让蛋吸一点洋葱的甜汁，关火装盘。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蛋和洋葱拌匀热透",
+      "common_fail": "回锅炒久蛋变老",
+      "rescue": "翻匀就关火，别继续加热"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "洋葱生辣呛口",
+      "advice": "没炒透，加少量水焖1-2分钟再炒干；下次中火耐心炒到透明"
+    },
+    {
+      "symptom": "鸡蛋老",
+      "advice": "第一次炒到刚凝固就盛出，回锅只翻匀不续炒"
+    },
+    {
+      "symptom": "洋葱炒糊",
+      "advice": "火大了，转中小火；糊得厉害就挑掉糊的部分"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

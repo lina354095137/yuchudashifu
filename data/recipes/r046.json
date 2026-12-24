@@ -1,0 +1,127 @@
+{
+  "recipe_id": "r046",
+  "name": "凉拌土豆丝",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "土豆",
+      "amount": "2个中等大小",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": true,
+      "substitute": "不吃蒜可省略"
+    },
+    {
+      "name": "小米辣或干辣椒",
+      "amount": "1～2个切粒",
+      "substitutable": true,
+      "substitute": "不吃辣就不放"
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "陈醋",
+      "amount": "2勺",
+      "substitutable": true,
+      "substitute": "米醋也行，颜色更清爽"
+    },
+    {
+      "name": "白糖",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "一小撮",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香油",
+      "amount": "1小勺",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "青椒或胡萝卜",
+      "amount": "少许切丝配色",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "土豆去皮，先切薄片再码齐切细丝，尽量粗细一致",
+    "土豆丝放清水里淘洗2～3遍，洗到水变清，去掉表面淀粉才脆",
+    "洗好后泡在清水里防氧化发黑，下锅前捞出",
+    "蒜切末、辣椒切粒；调汁：生抽2勺、醋2勺、糖半勺、盐一小撮、香油1勺搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里多放些水大火烧开。水一定要大滚再下土豆丝。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水大滚冒泡",
+      "common_fail": "水没开就下锅，土豆丝泡久了发面",
+      "rescue": "等水彻底翻滚再下"
+    },
+    {
+      "idx": 2,
+      "instruction": "倒入土豆丝，焯40～60秒，用筷子拨散。丝变半透明就捞，别超过1分钟。",
+      "fire_hint": "大火保持沸腾",
+      "duration_sec": null,
+      "done_cue": "土豆丝由白转半透明、 仍然挺实",
+      "common_fail": "焯过头，土豆丝面软不脆",
+      "rescue": "这次口感差但能吃；下次掐着表焯，40秒先捞一根试咬"
+    },
+    {
+      "idx": 3,
+      "instruction": "立刻捞出用凉白开冲凉，沥干水。冲凉是保脆的关键。",
+      "fire_hint": "离火",
+      "duration_sec": null,
+      "done_cue": "土豆丝凉透、根根分明不粘连",
+      "common_fail": "不冲凉直接拌，余温把丝焖面了",
+      "rescue": "现在补冲凉白开也来得及，沥干再拌"
+    },
+    {
+      "idx": 4,
+      "instruction": "土豆丝放盆里，加蒜末辣椒和配色丝，先倒三分之二的汁拌匀尝味，不够再补。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "根根挂汁、酸辣脆爽",
+      "common_fail": "汁一次全倒，太咸或太酸",
+      "rescue": "咸了加凉白开稀释；酸了加半勺糖和几滴香油"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "太咸",
+      "advice": "加一点凉白开拌匀稀释，或再焯一点土豆丝拌进去分摊咸味；别再补生抽和盐"
+    },
+    {
+      "symptom": "太酸",
+      "advice": "加半勺糖拌匀中和，再滴点香油；还酸就加凉白开稀释后重新尝味"
+    },
+    {
+      "symptom": "面软不脆",
+      "advice": "多半是焯过头或淀粉没洗净；这次能吃但口感差，下次淘洗2～3遍、焯40～60秒立刻过凉白开"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "土豆丝要焯熟再拌，不生食；发芽或表皮发绿的土豆别吃。过凉用凉白开，现拌现吃，室温放置别超过2小时。"
+}

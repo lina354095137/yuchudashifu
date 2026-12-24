@@ -1,0 +1,120 @@
+{
+  "recipe_id": "r006",
+  "name": "手撕包菜",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "包菜",
+      "amount": "半个约400克",
+      "substitutable": true,
+      "substitute": "圆白菜/牛心菜"
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干辣椒",
+      "amount": "3个",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香醋",
+      "amount": "1勺",
+      "substitutable": true,
+      "substitute": "陈醋"
+    },
+    {
+      "name": "盐",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "半勺",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "包菜用手撕成巴掌大的片，硬梗去掉不要",
+    "洗净后尽量甩干水分，越干炒出来越脆",
+    "蒜切片，干辣椒剪段"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒油，下蒜片和干辣椒，中小火爆香。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "蒜片微黄、辣椒出香",
+      "common_fail": "料头炒糊发苦",
+      "rescue": "糊了捞掉换新的，火调小"
+    },
+    {
+      "idx": 2,
+      "instruction": "转最大火，倒入包菜快速翻炒，让每片都沾上油。全程大火，从下菜到出锅控制在2-3分钟。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "包菜边缘微微透明、整体塌软但还脆",
+      "common_fail": "火小或炒久，出水变成煮菜",
+      "rescue": "把火开到最大快炒收水汽，别盖锅盖"
+    },
+    {
+      "idx": 3,
+      "instruction": "沿锅边淋入生抽和醋，加盐和半勺糖，快速翻匀。调料沿滚烫锅边下去更香。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "酱色裹匀、酸香味出来",
+      "common_fail": "太咸",
+      "rescue": "加一点点糖和几片新包菜回锅炒匀吸味，或配饭吃"
+    },
+    {
+      "idx": 4,
+      "instruction": "翻匀立刻关火装盘，别恋战。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "包菜油亮脆嫩即出锅",
+      "common_fail": "余温焖软",
+      "rescue": "马上盛出来就好"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "出水多像煮菜",
+      "advice": "火不够大或炒太久；下次菜沥干、全程大火2-3分钟内出锅"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "加半勺糖翻匀平衡，或添几片包菜回锅吸盐，配米饭吃"
+    },
+    {
+      "symptom": "干辣椒糊了",
+      "advice": "捞掉换新，爆香料头用中小火"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

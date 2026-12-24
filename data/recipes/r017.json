@@ -1,0 +1,181 @@
+{
+  "recipe_id": "r017",
+  "name": "醋溜白菜",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "大白菜",
+      "amount": "半棵约400克，选帮多的部分",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干辣椒",
+      "amount": "2-3个",
+      "substitutable": true,
+      "substitute": "小米辣"
+    },
+    {
+      "name": "蒜",
+      "amount": "3-4瓣",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "大葱",
+      "amount": "1小段",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "花椒",
+      "amount": "10粒",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "镇江香醋",
+      "amount": "3汤匙，分两次放",
+      "substitutable": true,
+      "substitute": "陈醋"
+    },
+    {
+      "name": "生抽",
+      "amount": "1汤匙",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "1汤匙",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "半茶匙",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香油",
+      "amount": "几滴",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "淀粉",
+      "amount": "1茶匙",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水",
+      "amount": "2汤匙",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "白菜洗净，菜帮和菜叶分开：帮用刀斜着片成薄片，叶直接撕成小块",
+    "调碗汁：生抽+白糖+盐+1.5汤匙醋+水淀粉（1茶匙淀粉+2汤匙水），搅匀备用",
+    "干辣椒切段，蒜切片，葱切片"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒油，油热后下花椒炸出香味，然后把花椒捞出来扔掉。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "闻到花椒香、花椒颜色变深",
+      "common_fail": "花椒炸糊发苦",
+      "rescue": "捞掉糊花椒，油还香就继续用，苦味重就换油"
+    },
+    {
+      "idx": 2,
+      "instruction": "转中火，下干辣椒、蒜片、葱片煸出香味。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蒜片微黄、辣椒香气出来",
+      "common_fail": "料头炒糊",
+      "rescue": "火调小一点，糊了就捞掉重来"
+    },
+    {
+      "idx": 3,
+      "instruction": "转大火，先倒白菜帮快速翻炒约30秒。斜片的薄片更容易熟和入味。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "菜帮边缘变得有点透明",
+      "common_fail": "火小炒久出水变煮菜",
+      "rescue": "火开到最大快炒，别再盖锅盖焖"
+    },
+    {
+      "idx": 4,
+      "instruction": "再下白菜叶，继续大火炒到叶子变软。从下白菜到出锅控制在2-3分钟内。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "菜叶塌软、整体还脆嫩",
+      "common_fail": "炒过头软塌塌",
+      "rescue": "赶紧进行下一步出锅，下次掐着时间炒"
+    },
+    {
+      "idx": 5,
+      "instruction": "沿锅边淋入剩下的1.5汤匙醋，热锅一下就把醋香激出来了。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "醋香猛地窜出来",
+      "common_fail": "醋直接倒在菜上，酸得不柔和",
+      "rescue": "下次一定沿滚烫的锅边淋"
+    },
+    {
+      "idx": 6,
+      "instruction": "碗汁再搅匀淋进锅，大火快速翻炒，让芡汁亮亮地裹住白菜。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "芡汁均匀挂在白菜上、明亮不澥",
+      "common_fail": "芡汁结块",
+      "rescue": "加一勺热水快速炒开"
+    },
+    {
+      "idx": 7,
+      "instruction": "关火，淋几滴香油翻匀装盘。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "香油翻匀即出锅",
+      "common_fail": "忘关火余温把菜焖软",
+      "rescue": "立刻关火盛出"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "出水多像煮白菜",
+      "advice": "火不够大或炒太久；下次全程大火、2-3分钟内出锅，这次开大火收一收汁"
+    },
+    {
+      "symptom": "太酸刺口",
+      "advice": "加一点点糖翻匀平衡酸味，糖是这道菜的灵魂"
+    },
+    {
+      "symptom": "不够酸香",
+      "advice": "出锅前沿锅边再补一点醋，靠锅边高温激香"
+    },
+    {
+      "symptom": "菜帮咬不动",
+      "advice": "帮切太厚了，下次斜片薄片；这次加一勺水盖盖焖30秒补救"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

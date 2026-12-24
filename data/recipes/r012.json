@@ -1,0 +1,139 @@
+{
+  "recipe_id": "r012",
+  "name": "麻婆豆腐",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "嫩豆腐",
+      "amount": "1盒",
+      "substitutable": true,
+      "substitute": "南豆腐"
+    },
+    {
+      "name": "猪肉末",
+      "amount": "100克",
+      "substitutable": true,
+      "substitute": "牛肉末"
+    },
+    {
+      "name": "豆瓣酱",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜末",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜末",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "花椒粉",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "淀粉水",
+      "amount": "淀粉1勺+水3勺",
+      "substitutable": true,
+      "substitute": "土豆粉或藕粉代替淀粉"
+    },
+    {
+      "name": "葱花",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "豆腐切成2厘米左右的方块",
+    "豆瓣酱剁细一点，炒的时候更出味",
+    "调好淀粉水备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里倒少量油，小火下剁细的豆瓣酱，慢慢炒出红油。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "油色红亮、酱香出来",
+      "common_fail": "火大酱炒糊发苦",
+      "rescue": "糊了换锅重炒酱，别把糊味带进去"
+    },
+    {
+      "idx": 2,
+      "instruction": "下蒜末、姜末和一半花椒粉炒香，再下肉末炒散炒到变色。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉末粒粒分开、完全变色",
+      "common_fail": "肉末结团",
+      "rescue": "用铲子压散多炒一会儿"
+    },
+    {
+      "idx": 3,
+      "instruction": "倒入一碗热水烧开，轻轻滑入豆腐块。用铲背轻推或者晃锅，千万别来回翻炒，豆腐会碎。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "豆腐在汤里咕嘟炖了约5分钟、入味",
+      "common_fail": "大力翻炒豆腐全碎",
+      "rescue": "碎了就当肉末烧豆腐吃，味道不受影响；下次只推不翻"
+    },
+    {
+      "idx": 4,
+      "instruction": "淀粉水搅匀，分两次淋入，轻推到汤汁微微变稠挂在豆腐上。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "汤汁薄薄一层裹住豆腐",
+      "common_fail": "芡太厚成糊糊",
+      "rescue": "加一点热水轻推稀释"
+    },
+    {
+      "idx": 5,
+      "instruction": "关火装盘，撒上剩下的花椒粉和葱花。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "表面花椒粉葱花撒匀",
+      "common_fail": "花椒粉炒久发苦",
+      "rescue": "花椒粉留到出锅后撒最香"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "豆腐碎成渣",
+      "advice": "只能用勺舀着吃了；下次用铲背轻推或晃锅，别翻炒"
+    },
+    {
+      "symptom": "豆瓣酱糊了发苦",
+      "advice": "换锅重炒酱，全程小火"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "加一点热水轻推稀释，配米饭吃；豆瓣酱本身咸，盐要少放或不放"
+    },
+    {
+      "symptom": "不入味",
+      "advice": "多炖两三分钟，勾薄芡让汁挂住豆腐"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

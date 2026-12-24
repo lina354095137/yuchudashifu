@@ -1,0 +1,129 @@
+{
+  "recipe_id": "r034",
+  "name": "紫菜蛋花汤",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "紫菜",
+      "amount": "半张（撕碎约一小把）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水",
+      "amount": "两大碗（约600毫升）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "一小勺（约半茶匙）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "虾皮",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也行，或少许鸡精提鲜"
+    },
+    {
+      "name": "小葱",
+      "amount": "1根切葱花",
+      "substitutable": true,
+      "substitute": "香菜一小把"
+    },
+    {
+      "name": "香油",
+      "amount": "3～4滴",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "白胡椒粉",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "紫菜撕成小片，用清水快速冲一下，沥干放碗里",
+    "鸡蛋磕进碗里，加一小撮盐，用筷子打散，尽量别打出泡沫",
+    "小葱切成葱花备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里倒两大碗清水，开大火烧。放着虾皮和盐一起烧。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水面翻滚冒大泡，明显开了",
+      "common_fail": "水还没开就急着下蛋液，蛋花会散成浑汤",
+      "rescue": "先别倒蛋液，等水彻底翻滚再进行下一步"
+    },
+    {
+      "idx": 2,
+      "instruction": "水开后先把火关掉。把紫菜放进锅里，用勺子推散。",
+      "fire_hint": "关火（利用余温）",
+      "duration_sec": null,
+      "done_cue": "紫菜舒展开、颜色变深绿",
+      "common_fail": "紫菜成团抱在一起，中间夹生疙瘩",
+      "rescue": "用勺子背面把紫菜团轻轻压散推开就行"
+    },
+    {
+      "idx": 3,
+      "instruction": "保持关火，把蛋液举高一点，两三下快速泼进锅里。别细细地慢慢淋。泼完先别搅，数十秒。",
+      "fire_hint": "关火静置",
+      "duration_sec": null,
+      "done_cue": "蛋液浮起来变成一片片薄薄的蛋花",
+      "common_fail": "慢慢淋或者立刻转圈搅，蛋花变成蛋糊糊",
+      "rescue": "已经搅碎了也没关系，味道一样，下次记住泼完先等十秒"
+    },
+    {
+      "idx": 4,
+      "instruction": "重新开小火。没成型的蛋液用筷子慢慢推一下，别转圈搅。看到蛋花都浮起来就关火。",
+      "fire_hint": "小火，微开即可",
+      "duration_sec": null,
+      "done_cue": "蛋花全部凝固浮起，汤面不再有大滚",
+      "common_fail": "一直大火煮，蛋花煮老发硬",
+      "rescue": "马上关火，蛋花稍微老一点还能吃，别再煮了"
+    },
+    {
+      "idx": 5,
+      "instruction": "尝一口汤，淡了就再加一点点盐。撒葱花、滴几滴香油，喜欢的话撒点白胡椒粉。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "咸淡合适，葱花香味出来",
+      "common_fail": "盐一次放太多，汤齁咸",
+      "rescue": "兑小半碗热水搅匀稀释，或者配着米饭吃"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "蛋花不成形，汤浑浊像蛋糊",
+      "advice": "火先关掉再泼蛋液，泼完静置十秒再推；这次浑了就当蛋羹汤喝，不影响味道"
+    },
+    {
+      "symptom": "汤太咸",
+      "advice": "分次加热水稀释，每次小半碗，边加边尝；也可以多撕一点紫菜进去吸味"
+    },
+    {
+      "symptom": "蛋花老、口感发柴",
+      "advice": "立刻关火别再煮，下次蛋花浮起就出锅，全程别超过半分钟"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。蛋花要等到完全凝固浮起再喝，看着不确定就多等十几秒。"
+}

@@ -1,0 +1,129 @@
+{
+  "recipe_id": "r036",
+  "name": "冬瓜排骨汤",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "猪肋排",
+      "amount": "500克，让摊主剁小块",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "冬瓜",
+      "amount": "500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "4～5片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺（焯水用）",
+      "substitutable": true,
+      "substitute": "不放也行，姜片多放两片"
+    },
+    {
+      "name": "清水",
+      "amount": "约1.5升，一次加够",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量，起锅前边尝边加",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "小葱",
+      "amount": "1根切葱花",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "白胡椒粉",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "排骨用清水冲洗一遍，泡10分钟去血水",
+    "冬瓜去皮去瓤，切2厘米左右的厚块，切太薄容易煮化",
+    "姜切片，小葱切葱花备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "排骨冷水下锅，水没过排骨，加料酒和2片姜。中火慢慢加热，煮出血沫。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "水面浮起一层灰褐色血沫，排骨表面变白",
+      "common_fail": "热水下锅或没焯透，血沫锁在肉里，汤浑又腥",
+      "rescue": "捞出排骨用温水冲净，换一锅清水重新炖；焯水这锅汤倒掉不要"
+    },
+    {
+      "idx": 2,
+      "instruction": "捞出排骨，用温水把表面血沫冲洗干净。别用冷水冲，肉遇冷会发紧。",
+      "fire_hint": "离火",
+      "duration_sec": null,
+      "done_cue": "排骨表面干净、没有灰色浮沫",
+      "common_fail": "随便冲两下就下锅，汤面还是漂脏沫",
+      "rescue": "炖的过程中用勺子把浮沫撇掉，汤会清一些"
+    },
+    {
+      "idx": 3,
+      "instruction": "炖锅里一次加够约1.5升清水，放排骨和姜片。大火烧开转小火，盖盖留条缝炖40分钟。",
+      "fire_hint": "小火保持微沸",
+      "duration_sec": null,
+      "done_cue": "汤色微微发白，排骨肉能用筷子扎动",
+      "common_fail": "中途水不够加冷水，汤味变寡；大火猛滚汤浑",
+      "rescue": "要补水就加热水；火大了转小火，撇掉浮油浮沫"
+    },
+    {
+      "idx": 4,
+      "instruction": "放入冬瓜块，继续小火炖15分钟。冬瓜别下太早。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "冬瓜变半透明、筷子能轻松扎透但还成形",
+      "common_fail": "冬瓜一开始就下锅，炖一小时全煮化了",
+      "rescue": "已经化了的就当冬瓜蓉汤喝，味道还在；下次记住最后15分钟再下"
+    },
+    {
+      "idx": 5,
+      "instruction": "关火前加盐，一点一点加边加边尝。撒葱花和一小撮白胡椒粉出锅。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "咸淡合适、冬瓜完整不碎",
+      "common_fail": "盐放早了肉不易炖烂，或一次放多齁咸",
+      "rescue": "太咸就分次加热水稀释；下次记住起锅前才放盐"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "汤浑浊、有腥味",
+      "advice": "多半是没焯透或没冲净血沫；撇净浮沫，加两片姜再小火炖10分钟能减轻，腥得厉害就如实说这锅口感救不全"
+    },
+    {
+      "symptom": "冬瓜煮化找不到了",
+      "advice": "下次最后15分钟再下冬瓜；这次化在汤里味道还在，当浓汤喝没问题"
+    },
+    {
+      "symptom": "汤太咸",
+      "advice": "分次加热水稀释，每次小半碗边加边尝；也可以再下几块冬瓜煮软吸味"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。排骨熟没熟我看不准，夹一块切开看贴近骨头处没有血色再吃，安全第一。"
+}

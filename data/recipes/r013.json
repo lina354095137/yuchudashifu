@@ -1,0 +1,132 @@
+{
+  "recipe_id": "r013",
+  "name": "家常豆腐",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "老豆腐",
+      "amount": "1块约400克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "豆瓣酱",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "青椒",
+      "amount": "半个",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "木耳",
+      "amount": "几朵泡发",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "淀粉水",
+      "amount": "淀粉1勺+水3勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "葱花",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "不放也行"
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "老豆腐切成1厘米左右的厚片，用厨房纸吸吸表面水分",
+    "青椒切块，木耳撕小朵",
+    "调好淀粉水备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热多倒一点油，油热后摆入豆腐片，中火煎。刚下锅别急着翻，煎定型再翻面就不粘不碎。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "一面金黄结壳，翻面后另一面也金黄",
+      "common_fail": "没定型就翻，豆腐碎/粘锅",
+      "rescue": "粘住就再煎一会儿等结壳；碎了改做烧豆腐照样好吃"
+    },
+    {
+      "idx": 2,
+      "instruction": "两面金黄后把豆腐盛出。锅里留底油，小火下豆瓣酱和蒜末炒出红油和香味。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "油色红亮出酱香",
+      "common_fail": "酱炒糊发苦",
+      "rescue": "换锅重炒酱，火要小"
+    },
+    {
+      "idx": 3,
+      "instruction": "加半碗水、生抽和糖烧开，把豆腐轻轻滑回锅里（有青椒木耳也一起下），中火焖3分钟。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "豆腐吸饱汤汁、青椒断生",
+      "common_fail": "大力翻动豆腐碎",
+      "rescue": "用铲背轻推或晃锅，别翻炒"
+    },
+    {
+      "idx": 4,
+      "instruction": "淀粉水搅匀淋入，轻推到汁微稠挂住豆腐，撒葱花关火装盘。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "芡汁薄薄裹住豆腐",
+      "common_fail": "芡太厚",
+      "rescue": "加点热水轻推稀释"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "豆腐碎",
+      "advice": "没煎定型就翻动；下次煎到结壳再翻、回锅只推不翻，碎了就当烧豆腐吃"
+    },
+    {
+      "symptom": "煎豆腐粘锅",
+      "advice": "锅要烧热、油温够再下豆腐，下锅后忍住别动等结壳"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "加点水和糖轻推稀释；豆瓣酱和生抽都咸，别再加盐"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

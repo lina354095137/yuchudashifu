@@ -1,0 +1,163 @@
+{
+  "recipe_id": "r028",
+  "name": "回锅肉",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 3,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "带皮五花肉",
+      "amount": "300克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜苗",
+      "amount": "3根",
+      "substitutable": true,
+      "substitute": "青椒2个"
+    },
+    {
+      "name": "青椒",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "郫县豆瓣酱",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "甜面酱",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "酱油",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "花椒",
+      "amount": "1小撮",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "3片+姜末少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "2瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "大葱",
+      "amount": "1段",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "五花肉整块洗净不用切",
+    "蒜苗斜切段、青椒切菱形片",
+    "姜一部分切片煮肉、一部分切末炒锅用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅中放花椒、姜片、大葱段和足量水烧沸，放入整块五花肉煮到筷子能扎进、外表定型，捞出晾凉。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "筷子能扎进肉块、外表定型不松散",
+      "common_fail": "煮过头肉太软，切片易碎",
+      "rescue": "煮软了就彻底晾凉甚至冷藏10分钟再切，能切成型"
+    },
+    {
+      "idx": 2,
+      "instruction": "晾凉的肉切成薄片，切完看一眼断面颜色是否均匀一致。",
+      "fire_hint": "无",
+      "duration_sec": null,
+      "done_cue": "肉片薄而完整、断面无血水",
+      "common_fail": "断面还有血水就下锅炒，心里没底",
+      "rescue": "切片后看断面，有血水就回锅再炒，炒到断面颜色一致再调味"
+    },
+    {
+      "idx": 3,
+      "instruction": "锅烧热放少许油，下肉片中火炒到出油、边缘打卷，盛出备用。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉片像小碗一样凹起来、锅里析出清亮猪油",
+      "common_fail": "炒太久肉片干硬",
+      "rescue": "打卷就盛出，别炒成油渣"
+    },
+    {
+      "idx": 4,
+      "instruction": "用锅里底油爆香姜蒜末，下郫县豆瓣酱小火炒出红油。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "油色红亮、豆瓣酱香气出来",
+      "common_fail": "火大豆瓣酱炒糊发苦",
+      "rescue": "酱一糊就换锅重来，糊豆瓣救不回"
+    },
+    {
+      "idx": 5,
+      "instruction": "倒回肉片烹入酱油翻匀，加少许甜面酱和白糖调味，下蒜苗青椒炒到断生即可装盘。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蒜苗颜色变深变软、青椒边缘微软仍脆",
+      "common_fail": "蒜苗炒蔫发黄",
+      "rescue": "断生就出锅，余温还会继续加热"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "肉片碎不成形",
+      "advice": "煮太软或趁热切；晾凉再切，必要时冷藏定型10分钟"
+    },
+    {
+      "symptom": "肉片有生疑虑",
+      "advice": "切片后看断面，有血水就回锅再炒到断面颜色一致"
+    },
+    {
+      "symptom": "齁咸",
+      "advice": "豆瓣酱、酱油、甜面酱都咸，不再额外加盐；咸了加蒜苗或多配米饭"
+    },
+    {
+      "symptom": "肉片干硬",
+      "advice": "煸炒过头；边缘打卷即盛出，回锅裹酱只要几十秒"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

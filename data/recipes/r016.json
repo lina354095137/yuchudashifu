@@ -1,0 +1,124 @@
+{
+  "recipe_id": "r016",
+  "name": "干煸豆角",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "四季豆",
+      "amount": "400克",
+      "substitutable": true,
+      "substitute": "豇豆"
+    },
+    {
+      "name": "猪肉末",
+      "amount": "80克",
+      "substitutable": true,
+      "substitute": "不放就是素干煸"
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "干辣椒",
+      "amount": "4个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "花椒",
+      "amount": "1小勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "比平时略多一点",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "豆角掐掉两头和老筋，掰成手指长的段",
+    "洗净后彻底沥干或用厨房纸擦干，带水下油锅会溅油",
+    "干辣椒剪段，蒜切末"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里放比平时略多的油，中小火下豆角耐心煸8-10分钟，中间勤翻动。这是道功夫菜，火大了外面焦里面生，急不得。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "豆角表皮起皱发蔫、颜色变深、整体变软；不确定就夹一根切开尝尝，必须没有生豆味、完全变软才行",
+      "common_fail": "火太大外面糊了里面还生",
+      "rescue": "转中小火继续煸，宁可多煸两分钟也别急着出锅"
+    },
+    {
+      "idx": 2,
+      "instruction": "把豆角拨到锅边（或先盛出），下肉末炒散炒变色。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "肉末粒粒分开、完全变色",
+      "common_fail": "肉末结团",
+      "rescue": "用铲子压散多炒一会儿"
+    },
+    {
+      "idx": 3,
+      "instruction": "下蒜末、干辣椒、花椒，和豆角一起翻炒出香味。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "麻辣蒜香出来、辣椒红亮不发黑",
+      "common_fail": "辣椒花椒煸糊",
+      "rescue": "糊了挑掉，火调小一点"
+    },
+    {
+      "idx": 4,
+      "instruction": "加盐和生抽调味，翻匀再煸1分钟，关火装盘。豆角一定要煸熟再吃，拿不准就多煸两分钟。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "豆角干香起皱、完全软熟",
+      "common_fail": "豆角没熟透",
+      "rescue": "回锅继续中小火煸，直到表皮起皱变软、尝着没有生豆味再吃"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "豆角没熟透",
+      "advice": "必须煸熟再吃！回锅中小火继续煸到表皮起皱、整体变软，不确定就切开尝一根，多煸两分钟更稳妥"
+    },
+    {
+      "symptom": "煸糊了",
+      "advice": "火太大或翻得不勤；转中小火勤翻动，糊得重的部分挑掉"
+    },
+    {
+      "symptom": "油溅得到处都是",
+      "advice": "豆角没沥干；下次彻底擦干再下锅，下锅时离远一点"
+    },
+    {
+      "symptom": "不够干香",
+      "advice": "煸的时间不够，水分没走；耐心再煸两三分钟"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

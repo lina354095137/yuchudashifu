@@ -1,0 +1,117 @@
+{
+  "recipe_id": "r042",
+  "name": "拍黄瓜",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "黄瓜",
+      "amount": "2根",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": true,
+      "substitute": "不吃蒜可省略"
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "陈醋",
+      "amount": "2勺",
+      "substitutable": true,
+      "substitute": "香醋、米醋都行"
+    },
+    {
+      "name": "白糖",
+      "amount": "半勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "一小勺（腌黄瓜用）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "香油",
+      "amount": "1小勺",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "小米辣",
+      "amount": "1个切粒",
+      "substitutable": true,
+      "substitute": "不吃辣就不放"
+    },
+    {
+      "name": "熟花生米",
+      "amount": "一小把",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    }
+  ],
+  "prep_steps": [
+    "黄瓜洗净，用刀背从头到尾拍裂，再斜切成段；拍裂比刀切更入味",
+    "黄瓜段撒一小勺盐抓匀，腌5分钟",
+    "蒜切末、小米辣切粒；调汁：生抽2勺、醋2勺、糖半勺、香油1勺搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "腌好的黄瓜会出不少水，把水滗掉不要。这样拌出来才脆、不出汤。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "盆底滗出小半碗绿水、黄瓜段微微变软",
+      "common_fail": "不腌不滗水，拌完一碗汤、味道寡淡",
+      "rescue": "现在补腌也来得及：撒盐等5分钟滗水，再重新调味"
+    },
+    {
+      "idx": 2,
+      "instruction": "黄瓜放盆里，加蒜末和小米辣。先倒三分之二的调汁，拌匀尝一口。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "每段黄瓜都挂上汁",
+      "common_fail": "汁一次全倒，太咸或太酸",
+      "rescue": "咸了加凉白开或再拍一根黄瓜拌进去；酸了加半勺糖和几滴香油"
+    },
+    {
+      "idx": 3,
+      "instruction": "味道不够再把剩下的汁补进去，拌匀。撒花生米就能上桌。",
+      "fire_hint": "不开火",
+      "duration_sec": null,
+      "done_cue": "咸淡酸甜合适、黄瓜脆爽",
+      "common_fail": "拌好放太久，黄瓜蔫了出水",
+      "rescue": "现拌现吃最好；已经出水就把汁滗掉一部分再尝味"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "太咸",
+      "advice": "加一点凉白开拌匀稀释，或再拍一根黄瓜（同样腌后滗水）拌进去分摊咸味；别再补生抽"
+    },
+    {
+      "symptom": "太酸",
+      "advice": "加半勺糖拌匀中和，再滴几滴香油；还酸就加凉白开稀释后重新尝味"
+    },
+    {
+      "symptom": "出水多、味道寡淡",
+      "advice": "把盆里的水滗掉再重新补一点调汁；下次记得先盐腌5分钟滗水再拌"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "凉拌菜现拌现吃，室温放置别超过2小时；切菜板和刀要生熟分开，别用切过生肉的刀板直接拍黄瓜。"
+}

@@ -1,0 +1,124 @@
+{
+  "recipe_id": "r033",
+  "name": "蒜苔炒肉",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "猪里脊",
+      "amount": "250克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜苔",
+      "amount": "500克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "1小块切丝",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "甜面酱",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "可不放"
+    },
+    {
+      "name": "蚝油",
+      "amount": "少许",
+      "substitutable": true,
+      "substitute": "可不放"
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "里脊切丝",
+    "蒜苔掐去老根切段",
+    "姜切丝"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "热锅热油，小火把姜丝煸到金黄出香。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "姜丝金黄、姜香明显",
+      "common_fail": "火大姜丝秒糊",
+      "rescue": "姜丝一糊就捞出扔掉再下肉"
+    },
+    {
+      "idx": 2,
+      "instruction": "下肉丝转中大火翻炒；刚下锅粘锅别急着翻，火调小一点等肉稍干就好翻了。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "肉丝全部变白、根根松散",
+      "common_fail": "一下锅就猛翻，肉丝粘碎",
+      "rescue": "粘锅先别硬铲，稍等定型再推散"
+    },
+    {
+      "idx": 3,
+      "instruction": "加2勺生抽炒上色，下蒜苔翻匀；别急着加水，翻翻停停蒜苔自己会炒出汁。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "蒜苔颜色变深、开始变软",
+      "common_fail": "怕干锅过早加水，变成煮蒜苔",
+      "rescue": "忍住别加水，翻翻停停让蒜苔出汁"
+    },
+    {
+      "idx": 4,
+      "instruction": "炒到蒜苔变软、铲子压得动，尝味后再放盐，加少许甜面酱和蚝油炒匀出锅。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蒜苔用铲子轻压能压弯压断、辛辣味明显减弱",
+      "common_fail": "蒜苔还发辣发硬就出锅",
+      "rescue": "蒜苔发辣没熟就加2勺水盖盖焖2分钟再收干"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "蒜苔辛辣没熟",
+      "advice": "炒制时间不足；加2勺水盖盖焖2分钟（也可事先焯水2分钟去辛辣）"
+    },
+    {
+      "symptom": "肉丝粘锅碎",
+      "advice": "锅没热或急着翻；热锅热油、稍等定型再推散"
+    },
+    {
+      "symptom": "成菜水汪汪",
+      "advice": "过早加水；靠蒜苔自身出汁，最后确需补水只加2勺"
+    },
+    {
+      "symptom": "过咸",
+      "advice": "生抽甜面酱蚝油都咸，尝味后再决定放不放盐"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

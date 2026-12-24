@@ -1,0 +1,86 @@
+{
+  "recipe_id": "r014",
+  "name": "韭菜炒蛋",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 1,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "韭菜",
+      "amount": "1把约200克",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "3个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "韭菜洗净沥干，切成4-5厘米的段，梗和叶分开放",
+    "鸡蛋打散加一点点盐"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热倒油，油热倒蛋液，划散炒到基本凝固就盛出。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "蛋块蓬松刚凝固",
+      "common_fail": "蛋炒老",
+      "rescue": "马上盛出，回锅只拌匀"
+    },
+    {
+      "idx": 2,
+      "instruction": "锅里补一点油，转最大火，先下韭菜梗炒几下再下叶子，总共大火快炒15-30秒。韭菜特别容易老，千万别磨蹭。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "韭菜刚塌软、颜色翠绿",
+      "common_fail": "炒久出水变老",
+      "rescue": "立刻进行下一步出锅止损"
+    },
+    {
+      "idx": 3,
+      "instruction": "鸡蛋倒回锅里，加盐翻匀，立刻关火装盘。盐一定最后放，放早了韭菜哗哗出水。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "蛋和韭菜拌匀、锅底没积水",
+      "common_fail": "太咸",
+      "rescue": "下次减盐；这次配饭吃，或添一把生韭菜段快炒两下吸味"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "韭菜老了出水",
+      "advice": "炒过头或盐放早；下次大火15-30秒断生、临出锅放盐"
+    },
+    {
+      "symptom": "太咸",
+      "advice": "配米饭吃，或加一把生韭菜快炒吸盐；下次盐减半"
+    },
+    {
+      "symptom": "鸡蛋老",
+      "advice": "先炒到刚凝固盛出，回锅只翻匀"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

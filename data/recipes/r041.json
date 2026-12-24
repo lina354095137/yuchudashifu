@@ -1,0 +1,146 @@
+{
+  "recipe_id": "r041",
+  "name": "皮蛋瘦肉粥",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "大米",
+      "amount": "大半碗（约1量米杯）",
+      "substitutable": true,
+      "substitute": "掺一小把糯米更黏稠"
+    },
+    {
+      "name": "清水",
+      "amount": "米的11～13倍（稠粥11倍，稀粥13倍）",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "皮蛋",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "猪里脊",
+      "amount": "一小块（约100克）",
+      "substitutable": true,
+      "substitute": "鸡胸肉丝也行"
+    },
+    {
+      "name": "姜",
+      "amount": "3～4片切丝",
+      "substitutable": true,
+      "substitute": "不放会略腥"
+    },
+    {
+      "name": "料酒",
+      "amount": "1小勺（腌肉用）",
+      "substitutable": true,
+      "substitute": "姜片挤汁代替"
+    },
+    {
+      "name": "淀粉",
+      "amount": "1小勺（腌肉用）",
+      "substitutable": true,
+      "substitute": "不放肉会稍柴"
+    },
+    {
+      "name": "盐",
+      "amount": "适量，边尝边加",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白胡椒粉",
+      "amount": "一小撮",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "小葱",
+      "amount": "2根切葱花",
+      "substitutable": true,
+      "substitute": "香菜或生菜碎"
+    }
+  ],
+  "prep_steps": [
+    "大米淘洗干净，加水泡30分钟，泡过的米更容易开花",
+    "里脊切细丝或薄片，加料酒、淀粉、一小撮盐抓匀，腌15分钟",
+    "皮蛋剥壳切小丁，刀先蘸点水就不粘刀",
+    "姜切丝，小葱切葱花备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里放足量清水，大火烧开。水开后倒入泡好的米和姜丝。水一次加够，中途尽量别添。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "水重新翻滚，米粒在水里打转",
+      "common_fail": "水放少了，后面越煮越干",
+      "rescue": "现在补加热水还来得及，用勺子搅匀继续煮"
+    },
+    {
+      "idx": 2,
+      "instruction": "再次煮开后转小火，盖子留条缝别盖严。每隔几分钟用勺子贴着锅底搅一圈。",
+      "fire_hint": "小火，保持微微冒泡",
+      "duration_sec": null,
+      "done_cue": "米粒开花、粥汤变得有点稠",
+      "common_fail": "不搅锅，米沉底糊锅；盖太严会扑锅",
+      "rescue": "闻到糊味立刻关火，别铲锅底，把上面没糊的盛到另一个锅里继续"
+    },
+    {
+      "idx": 3,
+      "instruction": "把腌好的肉丝用筷子拨散下锅，边下边搅。煮到肉丝全部变白。",
+      "fire_hint": "中小火",
+      "duration_sec": null,
+      "done_cue": "肉丝颜色全部变白，没有粉红生肉色",
+      "common_fail": "肉丝整坨倒进去，结成一大团外面熟里面生",
+      "rescue": "用筷子把肉团挑散，再多煮两三分钟；拿不准就夹一根切开看断面"
+    },
+    {
+      "idx": 4,
+      "instruction": "倒入皮蛋丁，搅匀再煮10分钟。这段时间守着锅，隔一会儿搅一次。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "粥体浓稠挂勺，皮蛋边缘微微化开",
+      "common_fail": "这时候最容易糊底，人一走开就糊",
+      "rescue": "糊了就关火换锅，只舀上层；没糊就赶紧贴底搅一圈"
+    },
+    {
+      "idx": 5,
+      "instruction": "关火。撒葱花、白胡椒粉，盐一点一点加，边加边尝。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "咸淡合适，葱香出来",
+      "common_fail": "盐一次性倒多了，整锅齁",
+      "rescue": "加热水稀释，或者再煮一点白粥兑进去"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "糊底、有焦糊味",
+      "advice": "马上关火，千万别铲锅底，把上面没糊的部分舀到干净锅里换锅继续；糊味重就如实说这锅救不回来了"
+    },
+    {
+      "symptom": "粥太稠、快成饭了",
+      "advice": "分次加热水，每次小半碗，边加边搅匀煮开；口感会比一次加够水略差一点，但能吃"
+    },
+    {
+      "symptom": "粥太稀、米粒还硬",
+      "advice": "开盖小火多熬10分钟并勤搅；实在赶时间就当作稀粥喝，别猛火催"
+    },
+    {
+      "symptom": "肉丝柴、发硬",
+      "advice": "下次腌肉一定加淀粉和油封住；这次可以关火后焖5分钟，让肉回软一点"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。肉丝熟没熟我看不准，夹一根切开看断面确认，安全第一。"
+}

@@ -1,0 +1,123 @@
+{
+  "recipe_id": "r037",
+  "name": "玉米排骨汤",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "猪肋排",
+      "amount": "500克，剁小块",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "甜玉米",
+      "amount": "2根",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "姜",
+      "amount": "4～5片",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "料酒",
+      "amount": "1勺（焯水用）",
+      "substitutable": true,
+      "substitute": "姜片多放两片代替"
+    },
+    {
+      "name": "清水",
+      "amount": "约1.5～2升，一次加够",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "适量，起锅前放",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "胡萝卜",
+      "amount": "1根切滚刀块",
+      "substitutable": true,
+      "substitute": "不放也可以，放了汤更甜"
+    }
+  ],
+  "prep_steps": [
+    "排骨冲洗后泡10分钟去血水",
+    "玉米剥皮去须，横切成3～4厘米的段；选甜玉米汤才清甜",
+    "姜切片；用胡萝卜的话切滚刀块备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "排骨冷水下锅，加料酒和2片姜，中火煮出血沫。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "水面浮起灰褐色血沫、排骨表面变白",
+      "common_fail": "热水下锅或没焯透，汤浑带腥味",
+      "rescue": "捞出用温水冲净，换一锅清水重新炖，焯水汤倒掉"
+    },
+    {
+      "idx": 2,
+      "instruction": "捞出排骨用温水冲净表面浮沫。",
+      "fire_hint": "离火",
+      "duration_sec": null,
+      "done_cue": "排骨表面干净无灰沫",
+      "common_fail": "冲不干净，炖出来汤面漂脏沫",
+      "rescue": "炖的时候用勺子撇掉浮沫"
+    },
+    {
+      "idx": 3,
+      "instruction": "炖锅一次加够清水，放排骨、玉米段和姜片。大火烧开转小火，盖留缝炖50分钟。",
+      "fire_hint": "小火微沸",
+      "duration_sec": null,
+      "done_cue": "汤色微白泛黄，玉米粒饱满、排骨能扎动",
+      "common_fail": "水少中途干锅，或大火猛滚汤浑",
+      "rescue": "补水只加热水；转小火并撇浮沫，别猛火催"
+    },
+    {
+      "idx": 4,
+      "instruction": "用胡萝卜的话现在下锅，再炖10分钟。尝一根玉米粒，粉甜就说明好了。",
+      "fire_hint": "小火",
+      "duration_sec": null,
+      "done_cue": "胡萝卜能扎透、玉米吃着甜",
+      "common_fail": "玉米品种老或炖不够，吃着发柴不甜",
+      "rescue": "再多炖15分钟；还不行说明玉米本身偏老，汤味仍在，玉米将就吃"
+    },
+    {
+      "idx": 5,
+      "instruction": "关火前加盐，边加边尝。盛出即可。",
+      "fire_hint": "关火",
+      "duration_sec": null,
+      "done_cue": "咸淡合适、汤清甜",
+      "common_fail": "盐一次倒多，盖住玉米甜味",
+      "rescue": "分次加热水稀释；下次起锅前一点点放"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "汤有腥味",
+      "advice": "焯水没到位或浮沫没撇净；撇沫加姜再炖10分钟可减轻，腥重就如实告知这锅救不全"
+    },
+    {
+      "symptom": "玉米不甜、口感发柴",
+      "advice": "多是玉米偏老或炖的时间不够；再炖15分钟试试，仍柴就是品种问题，喝汤为主"
+    },
+    {
+      "symptom": "汤太咸",
+      "advice": "分次加热水稀释，每次小半碗边加边尝；也可再下一段玉米同煮吸味"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。排骨熟没熟我看不准，切开贴骨处确认没有血色再吃。"
+}

@@ -1,0 +1,136 @@
+{
+  "recipe_id": "r015",
+  "name": "地三鲜",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 3,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "土豆",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "长茄子",
+      "amount": "1根",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "青椒",
+      "amount": "1个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "蒜",
+      "amount": "3瓣切末",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "白糖",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "盐",
+      "amount": "少许",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "淀粉",
+      "amount": "1勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "清水",
+      "amount": "半碗",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "适量偏多",
+      "substitutable": false,
+      "substitute": ""
+    }
+  ],
+  "prep_steps": [
+    "土豆去皮和茄子都切滚刀块，土豆块别太大，不然容易夹生",
+    "青椒去籽用手掰成块",
+    "调碗汁：生抽+糖+盐+淀粉+半碗清水搅匀"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅里多倒些油，中火把土豆块煎炸到金黄。拿不准熟没熟就夹一块切开看，中心没有白芯、尝着面了才算好。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "土豆金黄、切开中心无白芯",
+      "common_fail": "块太大外面焦了里面夹生",
+      "rescue": "加两三勺水盖盖焖2-3分钟，再开盖煎干"
+    },
+    {
+      "idx": 2,
+      "instruction": "土豆盛出控油。用锅里的油把茄子也煸到发软微黄，盛出控油。茄子先煸软才不吸一肚子油。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "茄子软塌微黄",
+      "common_fail": "炸完不控油，成菜油腻",
+      "rescue": "把食材放漏勺或厨房纸上控一控油再回锅"
+    },
+    {
+      "idx": 3,
+      "instruction": "锅里只留一点底油，下蒜末爆香，下青椒块炒十几秒。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "青椒颜色变亮、蒜香出来",
+      "common_fail": "青椒炒久发黄",
+      "rescue": "快点进行下一步"
+    },
+    {
+      "idx": 4,
+      "instruction": "土豆茄子回锅，碗汁搅匀淋入，大火翻匀让汁裹住每块食材，收浓就关火装盘。",
+      "fire_hint": "大火",
+      "duration_sec": null,
+      "done_cue": "芡汁浓亮裹匀三样食材",
+      "common_fail": "汁太稀挂不住",
+      "rescue": "多收一会儿汁，或补一点点水淀粉"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "油腻",
+      "advice": "炸后没控油；下次炸好放厨房纸上吸油，锅里只留底油合炒"
+    },
+    {
+      "symptom": "土豆夹生",
+      "advice": "块切太大；不确定就切开看中心，还硬就加水焖两三分钟，务必做熟再吃"
+    },
+    {
+      "symptom": "茄子发黑",
+      "advice": "切好尽快下锅，或泡淡盐水防氧化"
+    },
+    {
+      "symptom": "芡汁澥了",
+      "advice": "大火再收一收，或补少量水淀粉翻匀"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}

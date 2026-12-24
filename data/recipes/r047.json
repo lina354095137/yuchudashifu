@@ -1,0 +1,121 @@
+{
+  "recipe_id": "r047",
+  "name": "蛋炒饭",
+  "source": "local",
+  "source_url": "",
+  "servings": "",
+  "difficulty": 2,
+  "time_min": null,
+  "ingredients": [
+    {
+      "name": "隔夜米饭",
+      "amount": "1碗（一人份）",
+      "substitutable": true,
+      "substitute": "现煮米饭摊开放凉半小时也行，但要偏干"
+    },
+    {
+      "name": "鸡蛋",
+      "amount": "2个",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "食用油",
+      "amount": "2勺",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "小葱",
+      "amount": "2根切葱花",
+      "substitutable": true,
+      "substitute": "不放也可以"
+    },
+    {
+      "name": "盐",
+      "amount": "一小撮",
+      "substitutable": false,
+      "substitute": ""
+    },
+    {
+      "name": "生抽",
+      "amount": "1勺（可选，用了就别放盐）",
+      "substitutable": true,
+      "substitute": "只用盐调味也行"
+    }
+  ],
+  "prep_steps": [
+    "米饭从冰箱拿出来，用饭勺或手把结块压散，别带成大坨",
+    "鸡蛋磕碗里加一小撮盐打散",
+    "小葱切葱花备用"
+  ],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热，倒1勺油，晃一晃让油铺满锅底。油热后倒蛋液。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蛋液边缘起泡、开始凝固",
+      "common_fail": "锅没热就倒蛋，蛋粘锅铲不下来",
+      "rescue": "别硬铲，转小火等蛋定型再轻轻推"
+    },
+    {
+      "idx": 2,
+      "instruction": "用铲子把蛋划散成小块，炒到刚凝固就盛出来备用。别炒老。",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蛋块成形、表面还嫩亮",
+      "common_fail": "蛋炒太久变干硬",
+      "rescue": "赶紧盛出，后面回锅还会再加热一次"
+    },
+    {
+      "idx": 3,
+      "instruction": "锅里再加1勺油，下葱花炒香。倒入压散的米饭，用铲子边压边翻。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "米饭散成一粒粒，锅里不再有饭团",
+      "common_fail": "饭团压不散，或者停下不动就粘锅",
+      "rescue": "沿锅边淋一小勺热水，盖十几秒让饭团回软再压散；粘锅就转小火，别硬刮"
+    },
+    {
+      "idx": 4,
+      "instruction": "把炒好的蛋倒回锅里，和米饭翻匀。全程手别停。",
+      "fire_hint": "中大火",
+      "duration_sec": null,
+      "done_cue": "蛋和饭分布均匀，饭粒发热跳动",
+      "common_fail": "火太大又不翻，底部焦糊",
+      "rescue": "立刻转小火并把饭往中间推；已经糊了就别铲底，盛上层换锅"
+    },
+    {
+      "idx": 5,
+      "instruction": "沿锅边淋1勺生抽（用了生抽就别放盐了），快速翻匀。闻到香味就关火出锅。",
+      "fire_hint": "大火快炒，随后关火",
+      "duration_sec": null,
+      "done_cue": "饭粒均匀上色、颗颗分明",
+      "common_fail": "生抽倒多了又咸又湿",
+      "rescue": "多炒半分钟收干水汽；太咸就再拌点白米饭进去"
+    }
+  ],
+  "fail_points": [
+    {
+      "symptom": "粘锅、锅底结一层",
+      "advice": "转小火别硬铲，沿锅边淋一点油润开；下次先把锅烧热再倒油，饭要提前压散"
+    },
+    {
+      "symptom": "米饭结团炒不散",
+      "advice": "沿锅边淋一小勺热水，盖十几秒再压散；实在不行就当烩饭吃，别硬炒糊"
+    },
+    {
+      "symptom": "炒饭太咸",
+      "advice": "拌入一些白米饭或多加一个炒蛋分摊咸味；用了生抽就不要再加盐"
+    },
+    {
+      "symptom": "炒饭湿黏不清爽",
+      "advice": "开中大火多翻一分钟收水汽，别再加油加水；下次用冷藏过夜的偏干米饭"
+    }
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火。鸡蛋要炒到完全凝固再吃，看着不确定就多炒十几秒。"
+}
