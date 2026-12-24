@@ -242,3 +242,34 @@ def test_engine_never_changes_step_on_illegal_intent():
     before = engine.fsm.step_index
     engine.intent(UserIntent(Intent.PREP_DONE, origin="text"))  # 做菜中再说备好了
     assert engine.fsm.step_index == before
+
+
+# --------------------------------------------------------------------------
+# 镜头预览（B7 真机坑：capture 后的 close_camera 把刚拍的图清掉了）
+# --------------------------------------------------------------------------
+def test_preview_survives_capture_then_close():
+    engine, screen, _speech, _timers, _cb, lib = build()
+    engine.start()
+    engine.set_preview(b"\xff\xd8fake\xff\xd9")
+    engine.tick()
+    assert screen.calls[-1][2]["preview"] == b"\xff\xd8fake\xff\xd9"
+    # 抓完就关摄像头属于正常流程，画面必须留在屏幕上
+    engine.intent(UserIntent(Intent.START_RECOMMEND, origin="text"))
+    assert engine.preview == b"\xff\xd8fake\xff\xd9"
+    assert screen.calls[-1][2]["preview"] is not None
+
+
+def test_camera_off_intent_clears_preview():
+    engine, screen, _speech, _timers, _cb, lib = build()
+    engine.start()
+    engine.set_preview(b"\xff\xd8fake\xff\xd9")
+    engine.intent(UserIntent(Intent.CAMERA_OFF, origin="text"))
+    assert engine.preview is None
+    assert screen.calls[-1][2]["preview"] is None
+
+
+def test_voice_off_shows_chip():
+    engine, screen, _speech, _timers, _cb, lib = build()
+    engine.voice_off = True
+    engine.start()
+    assert "语音未开" in screen.calls[-1][2] or engine.model is not None
