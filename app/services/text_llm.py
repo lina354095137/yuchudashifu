@@ -199,7 +199,7 @@ class HttpTextLLM(TextLLM):
     is_mock = False
 
     def __init__(self, api_base: str, model: str, api_key: str,
-                 timeout: float = 20,
+                 timeout: float = 40,                 # 板上实测：长网页 20s 会读超时
                  post_json: Optional[Callable] = None) -> None:
         self._endpoint = (api_base or "").rstrip("/") + "/chat/completions"
         self._model = model
@@ -219,11 +219,12 @@ class HttpTextLLM(TextLLM):
         payload = {
             "model": self._model,
             "temperature": 0,
-            "response_format": {"type": "json_object"},
+            # 不能带 response_format=json_object：板上实测 MiniCPM5-2B 会返回**空 content**
+            # （finish_reason=stop、content=''）。靠提示词约束 + 本地剥 ``` 围栏即可。
             "messages": [
                 {"role": "system", "content": EXTRACT_SYSTEM_PROMPT},
                 {"role": "user", "content": EXTRACT_USER_TEMPLATE.format(
-                    dish=name, sources=text[:8000])},
+                    dish=name, sources=text[:6000])},
             ],
         }
         headers = {
