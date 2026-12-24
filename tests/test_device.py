@@ -353,6 +353,51 @@ def test_signature_recommendation_does_not_claim_ingredients():
     assert "你有" not in line and "做不了" not in line
 
 
+# --------------------------------------------------------------------------
+# 兜底：模型忘发标记时从它自己的话里认出“想做 X”
+# --------------------------------------------------------------------------
+def test_guess_dish_only_for_unknown_dish_in_idle():
+    from app.dialogue.voice_loop import VoiceLoop
+    from app.domain.recipes import load_library
+
+    lib = load_library("data/recipes")
+    known = lib.all()[0].name
+
+    class FakeFSM:
+        class state:
+            value = "IDLE"
+
+    class Eng:
+        fsm = FakeFSM()
+
+        def post(self, ev):
+            pass
+
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=lib)
+    # 库里有鱼香肉丝 → 不该联网；用库里没有的菜验证兜底识别
+    assert v._guess_dish("好，咱们来做松鼠鳜鱼") == "松鼠鳜鱼"
+    assert v._guess_dish("先做备料吧") is None          # 不是菜名
+    assert v._guess_dish("可以做%s" % known) is None     # 库里的菜不联网
+    assert v._guess_dish("好，咱们来做松鼠鳜鱼") is None  # 同一句不重复触发
+
+
+def test_guess_dish_ignored_while_cooking():
+    from app.dialogue.voice_loop import VoiceLoop
+
+    class FakeFSM:
+        class state:
+            value = "COOKING"
+
+    class Eng:
+        fsm = FakeFSM()
+
+        def post(self, ev):
+            pass
+
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
+    assert v._guess_dish("来做鱼香肉丝") is None
+
+
 def test_make_click_wav_creates_playable_file(tmp_path):
     import wave
 

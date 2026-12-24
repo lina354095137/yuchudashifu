@@ -90,8 +90,11 @@ class VoiceLoop:
                  connect: Optional[Callable] = None,
                  logger: Optional[Callable] = None,
                  volume_gain: float = 1.0,
-                 mic_gain: Optional[float] = None) -> None:
+                 mic_gain: Optional[float] = None,
+                 library=None) -> None:
         self.engine = engine
+        self.library = library
+        self._last_guess = ""
         self._key = (api_key or "").strip()
         self._url = url
         self._persona = persona
@@ -164,11 +167,23 @@ class VoiceLoop:
             self.ready = True
             self._log("语音已就绪（全双工）")
             sender = loop.create_task(self._sender(client, units))
+            buf: list = []
+            last_text = 0.0
             while not stop.is_set():
                 try:
-                    ev = await asyncio.wait_for(client.pump(), timeout=1.0)
+                    ev = await asyncio.wait_for(client.pump(), timeout=0.5)
                 except asyncio.TimeoutError:
-                    continue          # 单纯"这一秒没有下行"，不是断线
+                    if buf and (loop.time() - last_text) > 0.6:
+                        self._flush_text("".join(buf))
+                        buf = []
+                    continue
+                if ev.kind == "text":
+                    buf.append(ev.text or "")
+                    last_text = loop.time()
+                    continue
+                if buf:
+                    self._flush_text("".join(buf))
+                    buf = []
                 apply_out_event(ev, post=self.engine.post, speaker=self._speaker,
                                 # 官方链路不在 listen 时掐掉播放（AEC 自己处理回声）；
                                 # 板上实测 listen 每秒都会来，一打断就永远听不到整句。
@@ -194,6 +209,66 @@ class VoiceLoop:
                     pass
             self._io = None
             self._speaker = None
+
+    def _flush_text(self, text: str) -> int:
+        """整段模型文本到齐后再解析标记。
+
+        为什么必须攒：服务端逐字下发 text delta，`<<CMD:find_recipe:鱼香肉丝>>`
+        这种标记会被切成好几段，逐段解析永远匹配不到（真机踩过）。
+        """
+        text = (text or "").strip()
+        if not text:
+            return 0
+        from .tools import extract_markers
+        clean, markers = extract_markers(text)
+        if clean:
+            self._log("[模型] %s" % clean[:100])
+        posted = 0
+        for name, raw in markers:
+            intent = intent_from_marker(name, raw)
+            if intent is None:
+                self._log("忽略无法识别的指令标记：%s:%s" % (name, raw))
+                continue
+            self._log("模型指令 → %s" % intent.intent.value)
+            self.engine.post(intent)
+            posted += 1
+        if posted == 0:
+            guess = self._guess_dish(clean)
+            if guess:
+                self._log("模型没发标记，本地兜底判定：想做「%s」→ 联网找做法" % guess)
+                self.engine.post(intent_from_marker("find_recipe", guess))
+                posted += 1
+        return posted
+
+    _DISH_BAD = ("饭", "菜", "什么", "这个", "那个", "一道", "一个",
+                 "备料", "步骤", "一遍", "一下", "起来", "下去", "好的", "这样")
+
+    def _guess_dish(self, clean: str) -> Optional[str]:
+        """兜底：模型忘了发标记时，从它自己的话里认出"想做 X"。
+
+        只在前置状态是空闲/荐菜时生效，且 X 必须**不在**本地菜谱库——
+        在库里的菜应由状态机自己带做，不该跑去联网。
+        """
+        if self.library is None:
+            return None
+        try:
+            if self.engine.fsm.state.value not in ("IDLE", "RECOMMEND"):
+                return None
+        except Exception:
+            return None
+        import re
+        pattern = re.compile(r"(?:做|吃|来个|来一道|整一个|做一道)(?:个|一道|一个)?([\u4e00-\u9fa5]{2,6})")
+        for m in pattern.finditer(clean or ""):
+            name = m.group(1).strip()
+            if len(name) < 2 or any(b in name for b in self._DISH_BAD):
+                continue
+            if name == getattr(self, "_last_guess", ""):
+                continue
+            if self.library.find_by_name(name) is not None:
+                continue
+            self._last_guess = name
+            return name
+        return None
 
     async def _sender(self, client: RealtimeClient, units) -> None:
         sent = 0
@@ -221,7 +296,7 @@ def start_voice_thread(engine, cfg, library, *, logger=None) -> Optional[dict]:
     if not getattr(cfg, "api_key", ""):
         return None
     voice = VoiceLoop(engine, api_key=cfg.api_key, url=realtime_url(cfg),
-                      persona=build_persona(library), logger=logger)
+                      persona=build_persona(library), logger=logger, library=library)
     state: dict = {}
 
     def runner():

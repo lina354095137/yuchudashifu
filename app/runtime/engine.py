@@ -227,6 +227,7 @@ class Engine:
         """
         self.preview = jpeg or None
         self._preview_dirty = True
+        self._log("镜头画面已就绪（%d 字节）" % len(self.preview or b""))
 
     def _render(self) -> Optional[PageModel]:
         if self.screen is None:
