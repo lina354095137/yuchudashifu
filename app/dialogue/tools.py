@@ -22,7 +22,10 @@ from typing import Optional
 from ..domain.commands import parse as parse_local
 from ..events import Intent, State, UserIntent
 
-MARKER_RE = re.compile(r"<<CMD:([a-z_]+)(?::([^>]*))?>>")
+# 真机踩过：模型有时会把标记写成 [CMD:x] 或 【CMD:x】或带空格 << CMD:x >>，都要认
+MARKER_RE = re.compile(
+    r"[<\[【]{1,2}\s*CMD\s*:\s*([a-z_]+)\s*(?::\s*([^>\]】]*))?\s*[>\]】]{1,2}",
+    re.IGNORECASE)
 
 MARKER_HINT = """说话要短、动词开头、一次只说一件事。除此之外，如果用户这句话是在下指令，
 请在你的**文本**最后附上对应标记（标记不会被念出来）：
@@ -87,7 +90,7 @@ def extract_markers(text: str) -> tuple:
     """返回 (干净文本, [(tool, raw_arg), ...])。标记只进状态机，不进显示与日志正文。"""
     found: list = []
     for m in MARKER_RE.finditer(text or ""):
-        found.append((m.group(1), (m.group(2) or "").strip()))
+        found.append((m.group(1).lower(), (m.group(2) or "").strip()))
     clean = MARKER_RE.sub("", text or "").strip()
     clean = re.sub(r"\s{2,}", " ", clean)
     return clean, found

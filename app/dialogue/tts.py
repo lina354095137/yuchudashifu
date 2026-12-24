@@ -123,9 +123,18 @@ def _cleanup(p: Path) -> None:
 
 
 def _default_opener(req, timeout: float):
+    """板上实测：systemd 环境下系统 CA 找不到签发者，必须显式用 certifi 的 CA 包。"""
+    import ssl
+
     from urllib.request import urlopen
 
-    return urlopen(req, timeout=timeout)
+    ctx = None
+    try:
+        import certifi
+        ctx = ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        ctx = ssl.create_default_context()
+    return urlopen(req, timeout=timeout, context=ctx)
 
 
 class TtsQueue:
