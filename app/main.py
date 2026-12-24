@@ -267,6 +267,32 @@ def run_device(cfg: AppConfig) -> int:
         engine.show(engine.page, engine.page_data)      # 让「语音未开」角标立刻出现
         _log("语音未配置（YQ_API_KEY 缺失）：触摸模式，点击有提示音；点开后有镜头画面")
 
+    def start_live_preview():
+        """荐菜/备料页让镜头画面"动起来"：每 1.2 秒拍一张新帧推上屏。
+
+        用户明确要求"要动的画面"；只在需要看菜的页面拍，其它页面不碰摄像头（隐私）。
+        """
+        if camera is None:
+            return None
+        stop_ev = threading.Event()
+
+        def loop() -> None:
+            while not stop_ev.is_set():
+                try:
+                    if engine.page in ("recommend", "prep") and not engine.camera_off:
+                        jpeg = camera.capture_jpeg()
+                        if jpeg:
+                            engine.set_preview(jpeg)
+                except Exception:
+                    pass
+                stop_ev.wait(1.2)
+
+        th = threading.Thread(target=loop, name="yq-preview", daemon=True)
+        th.start()
+        return stop_ev
+
+    preview_stop = start_live_preview()
+
     try:
         while True:
             mapper.bind(engine.model)
@@ -291,6 +317,8 @@ def run_device(cfg: AppConfig) -> int:
             except Exception:
                 pass
         speaker.close()
+        if preview_stop is not None:
+            preview_stop.set()
         if tts_queue is not None:
             tts_queue.close()
         screen.close()

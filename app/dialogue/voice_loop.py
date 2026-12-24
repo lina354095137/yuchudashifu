@@ -173,14 +173,17 @@ class VoiceLoop:
                 try:
                     ev = await asyncio.wait_for(client.pump(), timeout=0.5)
                 except asyncio.TimeoutError:
-                    if buf and (loop.time() - last_text) > 0.6:
+                    if buf and (loop.time() - last_text) > 2.5:
                         self._flush_text("".join(buf))
                         buf = []
                     continue
                 if ev.kind == "text":
+                    # 逐字下发：必须攒成整段再解析，否则 <<CMD:...>> 会被切断
                     buf.append(ev.text or "")
                     last_text = loop.time()
                     continue
+                if ev.kind == "listen":
+                    continue          # listen 只是状态心跳，不打断也不结束一段话
                 if buf:
                     self._flush_text("".join(buf))
                     buf = []
