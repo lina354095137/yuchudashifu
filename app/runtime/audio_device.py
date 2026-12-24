@@ -221,5 +221,21 @@ class StreamSpeaker:
             self._log("播放 WAV 失败：%s" % e)
             return False
 
+    def play_file_blocking(self, path: str, timeout: float = 60.0) -> bool:
+        """播完再返回（本地 TTS 排队时用，避免后一句把前一句掐掉）。"""
+        self.stop()
+        try:
+            proc = self._runner([self._aplay, "-q", "-D", self._device, str(path)],
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if proc is None:
+                return False
+            wait = getattr(proc, "wait", None)
+            if wait is not None:
+                wait(timeout=timeout)
+            return True
+        except Exception as e:
+            self._log("播放 WAV 失败：%s" % e)
+            return False
+
     def close(self) -> None:
         self.stop()

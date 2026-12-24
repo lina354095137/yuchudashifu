@@ -184,12 +184,14 @@ def build_engine(cfg: AppConfig, library: RecipeLibrary, screen, speech, timers,
     return engine
 
 
-def make_device_speech(speaker, cache_dir=None) -> SpeechPlayer:
-    """真机播报后端：文字写日志，WAV 走本地 aplay。"""
+def make_device_speech(speaker, cache_dir=None, tts_queue=None) -> SpeechPlayer:
+    """真机播报后端：有 TTS 就本地合成出声，没有就只落日志；WAV 直接播。"""
 
     def backend(kind: str, path: str, gain: float, text: str, interruptible: bool) -> None:
         if kind == "wav" and path:
             speaker.play_file(path)
+        elif text and tts_queue is not None:
+            tts_queue.say(text)
         elif text:
             _log("[说] %s" % text)
 
@@ -227,7 +229,15 @@ def run_device(cfg: AppConfig) -> int:
     else:
         _log("字体：%s" % font_path)
     speaker = StreamSpeaker(logger=_log)
-    speech = make_device_speech(speaker, cache_dir=Path(cfg.session_path).parent / "wav")
+    tts_queue = None
+    if cfg.api_key:
+        # 状态机自己的话（步骤/到点/提醒）由本地 VoxCPM2 合成出声，不依赖模型
+        from .dialogue.tts import TtsQueue, VoxCPM2TTS
+        tts_queue = TtsQueue(VoxCPM2TTS(cfg.api_key), speaker,
+                             cache_dir=Path(cfg.session_path).parent / "wav" / "tts",
+                             logger=_log)
+    speech = make_device_speech(speaker, cache_dir=Path(cfg.session_path).parent / "wav",
+                                tts_queue=tts_queue)
     timers = TimerService()
     camera = CameraSource(logger=_log)
     engine = build_engine(cfg, library, screen, speech, timers, camera=camera)
@@ -281,6 +291,8 @@ def run_device(cfg: AppConfig) -> int:
             except Exception:
                 pass
         speaker.close()
+        if tts_queue is not None:
+            tts_queue.close()
         screen.close()
     return 0
 

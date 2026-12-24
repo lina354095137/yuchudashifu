@@ -53,7 +53,8 @@ def apply_out_event(ev: OutEvent, *, post: Callable, speaker=None,
             posted += 1
         return posted
     if ev.kind == "listen":
-        log("（用户开口，打断播报）")
+        # 板上实测：listen 是每秒一次的状态心跳，不代表"用户抢话"，不能据此掐播放
+        log("· 服务端侦听状态")
         if on_listen is not None:
             on_listen()
         return 0
