@@ -184,15 +184,17 @@ class VoiceLoop:
                     continue
                 if ev.kind == "listen":
                     continue          # listen 只是状态心跳，不打断也不结束一段话
-                if buf:
-                    self._flush_text("".join(buf))
-                    buf = []
+                # 注意：**不能**在 audio 事件时 flush——实时链路里音频分片会和文字交错到达，
+                # 一遇到音频就 flush 会把 <<CMD:...>> 切成两半（真机踩过两次）。
                 apply_out_event(ev, post=self.engine.post, speaker=self._speaker,
                                 # 官方链路不在 listen 时掐掉播放（AEC 自己处理回声）；
                                 # 板上实测 listen 每秒都会来，一打断就永远听不到整句。
                                 on_listen=None, gain=self._gain,
                                 logger=self._log)
                 if ev.kind == "closed":
+                    if buf:
+                        self._flush_text("".join(buf))
+                        buf = []
                     self._log("服务端关闭会话：%s" % (ev.meta or {}))
                     break
                 if ev.kind == "error":
