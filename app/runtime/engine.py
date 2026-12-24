@@ -126,9 +126,22 @@ class Engine:
                 ev = self._events.get_nowait()
             except queue.Empty:
                 break
+            # 线程回投的事件必须留痕：页面莫名跳转时，靠这行才能知道是谁改的
+            self._log("异步事件 %s%s" % (type(ev).__name__, self._describe(ev)))
             self.send(ev)
             n += 1
         return n
+
+    @staticmethod
+    def _describe(ev) -> str:
+        reason = getattr(ev, "reason", None)
+        if reason is not None:
+            return "（%s）" % reason
+        intent = getattr(ev, "intent", None)
+        if intent is not None:
+            return "（%s%s）" % (getattr(intent, "value", intent),
+                                ("：" + str(ev.args.get("name"))) if getattr(ev, "args", None) else "")
+        return ""
 
     def send(self, event) -> list:
         """把事件交给状态机，并执行它产生的副作用。"""

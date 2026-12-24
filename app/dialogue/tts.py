@@ -22,6 +22,7 @@ import os
 import threading
 from collections import deque
 from pathlib import Path
+from time import monotonic
 from typing import Callable, Optional
 from urllib.request import Request
 
@@ -138,7 +139,14 @@ def _default_opener(req, timeout: float):
 
 
 class TtsQueue:
-    """后台合成 + 顺序播放。`say()` 不阻塞主循环；`interrupt()` 立刻闭嘴。"""
+    """后台合成 + 顺序播放。`say()` 不阻塞主循环；`interrupt()` 立刻闭嘴。
+
+    陈旧语句必须丢：合成一句话要 1~2 秒，攒着播就会出现「旧台词压过新状态」
+    （真机踩过：镜头画面早换了，嘴里还在说上一页的话）。
+    """
+
+    MAX_PENDING = 3      # 最多排队几句，超了丢最旧的
+    MAX_AGE = 5.0        # 排队超过这个秒数的直接不播了
 
     def __init__(self, tts: VoxCPM2TTS, speaker, cache_dir,
                  logger: Optional[Callable] = None) -> None:
@@ -158,7 +166,10 @@ class TtsQueue:
         if not text:
             return
         with self._lock:
-            self._items.append(text)
+            self._items.append((text, monotonic()))
+            while len(self._items) > self.MAX_PENDING:
+                old, _ts = self._items.popleft()
+                self._log("播报排队过长，丢弃旧句：%s" % old[:20])
         self._wake.set()
 
     def pending(self) -> int:
@@ -186,7 +197,11 @@ class TtsQueue:
                 with self._lock:
                     if not self._items:
                         break
-                    text = self._items.popleft()
+                    text, queued_at = self._items.popleft()
+                if monotonic() - queued_at > self.MAX_AGE:
+                    self._log("播报过期（%.1fs），跳过：%s"
+                              % (monotonic() - queued_at, text[:20]))
+                    continue
                 path = cache_path(self.cache_dir, text)
                 try:
                     if not path.is_file():

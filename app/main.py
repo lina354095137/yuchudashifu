@@ -84,6 +84,7 @@ def make_sourcing_service(cfg: AppConfig, library: RecipeLibrary, engine_holder:
 
     def worker(dish: str) -> None:
         engine = engine_holder.get("engine")
+        t0 = time.monotonic()
         try:
             if cfg.offline:
                 from .services.web_recipe import local_fallbacks
@@ -95,6 +96,12 @@ def make_sourcing_service(cfg: AppConfig, library: RecipeLibrary, engine_holder:
             from .services.web_recipe import local_fallbacks
             _log("联网找做法失败：%s" % e)
             ev = WebDraftFailed(reason=str(e), fallbacks=tuple(local_fallbacks(library, dish)))
+        # 失败原因必须落日志：否则只看得到「页面跳回荐菜」，查不出为什么
+        spent = time.monotonic() - t0
+        if isinstance(ev, WebDraftFailed):
+            _log("联网找做法未成功（%.1fs）：%s" % (spent, ev.reason))
+        else:
+            _log("联网找做法成功（%.1fs）" % spent)
         if engine is not None:
             engine.post(ev)
 
@@ -268,9 +275,11 @@ def run_device(cfg: AppConfig) -> int:
         _log("语音未配置（YQ_API_KEY 缺失）：触摸模式，点击有提示音；点开后有镜头画面")
 
     def start_live_preview():
-        """荐菜/备料页让镜头画面"动起来"：每 1.2 秒拍一张新帧推上屏。
+        """荐菜/备料页让镜头画面"动起来"：每 2 秒拍一张新帧推上屏。
 
         用户明确要求"要动的画面"；只在需要看菜的页面拍，其它页面不碰摄像头（隐私）。
+        节奏别太快：拍一张要开关摄像头约 0.4 秒，期间麦克风采集会被卡出断口
+        （20:25 日志里每 1.2 秒一次「采集断裂 400ms」），对话质量会受影响。
         """
         if camera is None:
             return None
@@ -285,7 +294,7 @@ def run_device(cfg: AppConfig) -> int:
                             engine.set_preview(jpeg)
                 except Exception:
                     pass
-                stop_ev.wait(1.2)
+                stop_ev.wait(2.0)
 
         th = threading.Thread(target=loop, name="yq-preview", daemon=True)
         th.start()

@@ -499,8 +499,9 @@ class CookingFSM:
         if not self._online:
             return [speak(Scripts.WEB_OFFLINE)]
         self._state = State.SOURCING
-        return [speak("这个我没做过，我上网找找%s的做法。要等三五分钟，找好了我念给你。"
-                      % name),
+        # 分工：模型负责说「我没做过，上网给你找」，这句只管"要等多久"
+        # （两个声音说同一句会互相打架，真机踩过）
+        return [speak("找做法得三五分钟，你稍等，找好了我念给你。"),
                 start_sourcing(name), show("sourcing", name=name), persist()]
 
     def _on_draft_ready(self, ev: WebDraftReady) -> list:
