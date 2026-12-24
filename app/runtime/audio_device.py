@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import array
+import os
 import subprocess
 import sys
 import threading
@@ -71,14 +72,58 @@ def _spawn(args, **kwargs):
     return subprocess.Popen(args, **kwargs)
 
 
+def make_click_wav(path, freq: float = 1000.0, ms: int = 300,
+                   rate: int = 48000, gain: float = 0.8,
+                   lead_ms: int = 200) -> bool:
+    """生成一声提示音：前面留一小段静音，再响。
+
+    板上实测（2026-12-24）：≤150ms 的短音经常\"听不到\"——功放/编解码唤醒有延迟，
+    开头被吞掉了；补 200ms 前导静音 + 300ms 音本体就稳定可闻。
+    """
+    import math
+    import wave
+
+    if not path:
+        return False
+    try:
+        import os
+        d = os.path.dirname(str(path))
+        if d:
+            os.makedirs(d, exist_ok=True)
+        n = int(rate * ms / 1000.0)
+        lead = [0] * int(rate * max(0, int(lead_ms)) / 1000.0)
+        frames = array.array("h", lead)
+        for i in range(n):
+            # 两端做淡入淡出，避免爆音
+            env = min(1.0, i / max(1, n * 0.1), (n - i) / max(1, n * 0.2))
+            frames.append(int(32767 * gain * env * math.sin(2 * math.pi * freq * i / rate)))
+        if sys.byteorder == "big":
+            frames.byteswap()
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(rate)
+            w.writeframes(frames.tobytes())
+        return True
+    except Exception:
+        return False
+
+
 class StreamSpeaker:
-    """`aplay` 流式播放器：put 音频块即可播，stop 立刻停（打断）。"""
+    """`aplay` 流式播放器：put 音频块即可播，stop 立刻停（打断）。
+
+    设备名默认 `plughw:0,1`——板上实测（`aplay -l`）唯一播放设备是
+    `card 0 device 1`，用默认设备会报 `audio open error: No such file or directory`；
+    plughw 自带重采样，所以 24k 的 TTS 直接写也能响。
+    """
 
     def __init__(self, runner: Optional[Callable] = None, aplay: str = "aplay",
-                 rate: int = 24000, logger=None) -> None:
+                 rate: int = 24000, logger=None,
+                 device: Optional[str] = None) -> None:
         self._runner = runner or _spawn
         self._aplay = aplay
         self._rate = int(rate)
+        self._device = device or os.environ.get("YQ_AUDIO_DEV", "plughw:0,1")
         self._proc = None
         self._rate_cur = 0
         self._queue: deque = deque()
@@ -94,7 +139,7 @@ class StreamSpeaker:
             return
         self._close_proc()
         self._proc = self._runner(
-            [self._aplay, "-q", "-t", "raw", "-f", "S16_LE",
+            [self._aplay, "-q", "-D", self._device, "-t", "raw", "-f", "S16_LE",
              "-r", str(int(rate)), "-c", "1"],
             stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL)
@@ -169,7 +214,7 @@ class StreamSpeaker:
         """播放一个 WAV 文件（本地兜底播报）。gain 由 aplay 前的 -v 不生效，交由上层音量。"""
         self.stop()
         try:
-            proc = self._runner([self._aplay, "-q", str(path)],
+            proc = self._runner([self._aplay, "-q", "-D", self._device, str(path)],
                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             return proc is not None
         except Exception as e:

@@ -110,6 +110,7 @@ def test_speaker_pipes_pcm_to_aplay():
     sp.put(struct.pack("<100f", *([0.25] * 100)), rate=24000)
     assert wait_until(lambda: sum(len(x) for x in runner.procs[0].stdin.written) == 200)
     assert runner.calls[0][:2] == ["aplay", "-q"]
+    assert "-D" in runner.calls[0] and "plughw:0,1" in runner.calls[0]
     assert "-r" in runner.calls[0] and "24000" in runner.calls[0]
     sp.stop()
     assert runner.procs[0].terminated is True
@@ -129,7 +130,8 @@ def test_speaker_play_file_uses_aplay_path():
     runner = FakeRunner()
     sp = StreamSpeaker(runner=runner)
     assert sp.play_file("/tmp/x.wav") is True
-    assert runner.calls[-1] == ["aplay", "-q", "/tmp/x.wav"]
+    assert runner.calls[-1][:2] == ["aplay", "-q"]
+    assert runner.calls[-1][-1] == "/tmp/x.wav"
 
 
 # --------------------------------------------------------------------------
@@ -224,8 +226,16 @@ def test_map_point_applies_scale_and_offset():
 # 摄像头（按需开、抓完关）
 # --------------------------------------------------------------------------
 class FakeImg:
+    """按板端真实行为：to_jpeg() 返回**新的**、已编码的 Image；取字节用 to_bytes()。"""
+
+    def __init__(self, jpeg: bool = False):
+        self.jpeg = jpeg
+
     def to_jpeg(self):
-        return b"\xff\xd8jpeg\xff\xd9"
+        return FakeImg(jpeg=True)
+
+    def to_bytes(self):
+        return b"\xff\xd8jpeg\xff\xd9" if self.jpeg else b"\x00" * 12
 
 
 class FakeCam:
@@ -242,7 +252,8 @@ class FakeCam:
 def test_camera_capture_returns_jpeg_and_closes():
     cam = FakeCam()
     src = CameraSource(factory=lambda: cam)
-    assert src.capture_jpeg().startswith(b"\xff\xd8")
+    data = src.capture_jpeg()
+    assert data.startswith(b"\xff\xd8")     # 必须是 JPEG 字节，不是 Image 对象
     assert cam.closed is True
     assert src.frames == 1
 
@@ -326,3 +337,82 @@ def test_apply_out_event_listen_triggers_interrupt():
     hits = []
     apply_out_event(OutEvent("listen"), post=lambda x: None, on_listen=lambda: hits.append(1))
     assert hits == [1]
+
+
+# --------------------------------------------------------------------------
+# 兜底话术与点击音
+# --------------------------------------------------------------------------
+def test_signature_recommendation_does_not_claim_ingredients():
+    from app.domain.recipes import RecipeLibrary, load_library
+    from app.domain.scripts import format_recommendation
+
+    lib = load_library("data/recipes")
+    rec = lib.signature(1)[0]
+    line = format_recommendation(rec)
+    assert "招牌" in line
+    assert "你有" not in line and "做不了" not in line
+
+
+def test_make_click_wav_creates_playable_file(tmp_path):
+    import wave
+
+    from app.runtime.audio_device import make_click_wav
+
+    p = tmp_path / "click.wav"
+    assert make_click_wav(p) is True
+    with wave.open(str(p), "rb") as w:
+        assert w.getnchannels() == 1
+        assert w.getframerate() == 48000
+        assert w.getnframes() > 0
+        assert len(w.readframes(w.getnframes())) > 48000 * 2 * 0.2   # 含前导静音
+
+
+# --------------------------------------------------------------------------
+# 视觉回调（B7 真机踩过的坑：confident_names 是属性不是方法）
+# --------------------------------------------------------------------------
+class FakeVLM:
+    is_mock = False
+
+    def ask(self, jpeg, prompt, max_tokens=400):
+        return '{"items": [{"name": "番茄", "confidence": "high"},' \
+               ' {"name": "鸡蛋", "confidence": "high"}]}'
+
+
+class FakeEngine:
+    def __init__(self):
+        self.posted = []
+        self.previews = []
+
+    def post(self, ev):
+        self.posted.append(ev)
+
+    def set_preview(self, jpeg):
+        self.previews.append(jpeg)
+
+
+def test_recommend_hook_uses_confident_names_and_preview():
+    from app.main import make_vision_hooks
+    from app.domain.recipes import load_library
+
+    lib = load_library("data/recipes")
+    engine = FakeEngine()
+    cam = FakeCam()
+
+    class FakeCamSrc:
+        def capture_jpeg(self):
+            return b"\xff\xd8fake\xff\xd9"
+
+    on_camera, _on_vision = make_vision_hooks(
+        None, lib, {"engine": engine}, FakeCamSrc(), logger_fn=lambda m: None,
+        vlm=FakeVLM())
+
+    # 直接跑同步版本：线程里也是同一个 job，这里复用被测逻辑
+    import threading
+    t = threading.Thread(target=on_camera, args=(True, "recommend"))
+    t.start()
+    t.join(timeout=5)
+    assert engine.previews, "抓到的画面要贴到屏幕上"
+    assert engine.posted, "必须回投 RecommendReady"
+    ev = engine.posted[-1]
+    assert "番茄" in ev.ingredients and "鸡蛋" in ev.ingredients
+    assert any(r.recipe.name == "番茄炒蛋" for r in ev.recommendations)

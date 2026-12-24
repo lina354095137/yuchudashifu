@@ -106,13 +106,13 @@ def make_sourcing_service(cfg: AppConfig, library: RecipeLibrary, engine_holder:
 
 
 def make_vision_hooks(cfg: AppConfig, library: RecipeLibrary, engine_holder: dict,
-                      camera, logger_fn=_log):
+                      camera, logger_fn=_log, vlm=None):
     """F1/F5：看菜荐菜与看火。都在线程里做，结果回投事件。"""
     from .vision.ingredients import recognize as recognize_ingredients
     from .vision.vlm import make_vlm
     from .vision.wok import inspect as inspect_wok
 
-    vlm = make_vlm(cfg)
+    vlm = vlm if vlm is not None else make_vlm(cfg)
 
     def _dev_ingredients() -> tuple:
         raw = os.environ.get("YQ_DEV_INGREDIENTS", "")
@@ -126,15 +126,18 @@ def make_vision_hooks(cfg: AppConfig, library: RecipeLibrary, engine_holder: dic
         if camera is not None:
             jpeg = camera.capture_jpeg()
             if jpeg:
+                engine.set_preview(jpeg)      # 先把画面贴上去，用户能看见"我看的是这个"
                 try:
-                    names = recognize_ingredients(vlm, jpeg).confident_names()
+                    names = recognize_ingredients(vlm, jpeg).confident_names
                 except Exception as e:
                     logger_fn("食材识别失败：%s" % e)
         if not names:
             names = _dev_ingredients()
-        if not names:
-            logger_fn("没拿到可用画面（摄像头不可用或未配置），不做假的推荐")
         recs = tuple(library.recommend(names, limit=3)) if names else ()
+        if not recs:
+            # 看不清菜/本地没匹配：给招牌菜兜底，**不假装看见了食材**
+            recs = tuple(library.signature(3))
+            logger_fn("没有可匹配的本地菜，改用招牌菜兜底（不假装识别到食材）")
         engine.post(RecommendReady(ingredients=names, recommendations=recs))
 
     def vision_job(task: str, payload: dict) -> None:
@@ -145,6 +148,7 @@ def make_vision_hooks(cfg: AppConfig, library: RecipeLibrary, engine_holder: dic
         if not jpeg:
             engine.post(VisionReady(kind=task, visible=False, advice="", confidence="low"))
             return
+        engine.set_preview(jpeg)
         try:
             finding = inspect_wok(vlm, jpeg, symptom=str(payload.get("symptom") or ""))
             engine.post(VisionReady(**finding.to_vision_kwargs(task)))
@@ -238,12 +242,20 @@ def run_device(cfg: AppConfig) -> int:
     reader = TouchReader(touchscreen.TouchScreen(), mapper)
 
     voice_state = None
+    click_wav = None
     if cfg.api_key:
         from .dialogue.voice_loop import start_voice_thread
         voice_state = start_voice_thread(engine, cfg, library, logger=_log)
         _log("语音线程已启动（全双工）")
     else:
-        _log("语音未配置（YQ_API_KEY 缺失）：当前为触摸模式，界面与流程照常可用")
+        # 触摸模式没有任何语音反馈，点一下给一声「嗒」，让用户知道点到了
+        from .runtime.audio_device import make_click_wav
+        click_path = Path(cfg.session_path).parent / "wav" / "click.wav"
+        click_wav = str(click_path) if make_click_wav(click_path, gain=0.8,
+                                                      ms=300, lead_ms=200) else None
+        engine.voice_off = True
+        engine.show(engine.page, engine.page_data)      # 让「语音未开」角标立刻出现
+        _log("语音未配置（YQ_API_KEY 缺失）：触摸模式，点击有提示音；点开后有镜头画面")
 
     try:
         while True:
@@ -251,6 +263,10 @@ def run_device(cfg: AppConfig) -> int:
             intent = reader.poll()
             if intent is not None:
                 _log("触摸 → %s" % intent.intent.value)
+                if click_wav:
+                    ok = speaker.play_file(click_wav)
+                    if not ok:
+                        _log("提示音播放失败（检查 aplay 与音量）")
                 engine.intent(intent)
             engine.tick()
             speech.flush(limit=4)

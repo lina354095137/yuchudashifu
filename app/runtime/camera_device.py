@@ -34,9 +34,12 @@ class CameraSource:
         try:
             cam = self._factory()
             img = cam.read()
-            data = img.to_jpeg() if hasattr(img, "to_jpeg") else b""
-            if not data:
-                self._log("抓帧返回空（摄像头未就绪）")
+            # 板上实测（MaixCAM2，maix 4.x）：to_jpeg() **返回一个新的、已编码的 Image**，
+            # 原图不变；取字节要对该返回值调用 to_bytes()。
+            jpeg_img = img.to_jpeg() if hasattr(img, "to_jpeg") else img
+            data = jpeg_img.to_bytes() if hasattr(jpeg_img, "to_bytes") else b""
+            if not data or not data[:2] == b"\xff\xd8":
+                self._log("抓帧不是 JPEG（%d 字节），丢弃" % len(data or b""))
                 return b""
             self.frames += 1
             return bytes(data)

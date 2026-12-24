@@ -75,6 +75,24 @@ class RecipeLibrary:
         ))
         return out[:limit]
 
+    def signature(self, limit: int = 3) -> list:
+        """招牌菜兜底：看不清食材（无摄像头/识别失败）时给出的可做清单。
+
+        明确标记 `kind="signature"`，理由里不含任何"你有…"的断言——
+        没看见就不装作看见了（PRD F1 铁律），用户选完照样进入正常做菜流程。
+        """
+        if limit <= 0:
+            return []
+        picked = sorted(
+            self._recipes,
+            key=lambda r: (0 if r.tested else 1,
+                           r.difficulty if r.difficulty is not None else 99,
+                           r.time_min if r.time_min is not None else 9999,
+                           r.recipe_id),
+        )[:limit]
+        return [Recommendation(recipe=r, matched=(), missing=(),
+                               kind="signature", reason="我的招牌菜") for r in picked]
+
     @staticmethod
     def _match_one(user_set: set, r: Recipe) -> Optional[Recommendation]:
         matched: list = []

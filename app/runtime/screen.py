@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import io
 import os
 import sys
 from dataclasses import dataclass, field
@@ -88,6 +89,7 @@ class PageModel:
     alert: Optional[str] = None
     footer: str = DISCLAIMER
     text_size: str = "body"      # body | step | display
+    preview: Optional[bytes] = None   # 刚抓到的一帧 JPEG（让用户看见「我看的是什么」）
 
     def button_intents(self) -> tuple:
         return tuple(b.intent for b in self.buttons)
@@ -115,15 +117,19 @@ def _items(data: dict) -> list:
 
 def build_page(page: str, data: Optional[dict] = None, *,
                camera_off: bool = False, offline: bool = False,
-               timer_sec: Optional[int] = None) -> PageModel:
+               timer_sec: Optional[int] = None,
+               preview: Optional[bytes] = None,
+               voice_off: bool = False) -> PageModel:
     """把 show(page, **data) 翻译成页面模型。未知页给通用兜底页，绝不抛异常。"""
     d = dict(data or {})
     chips: list = []
     if camera_off:
         chips.append("摄像头 关")
+    if voice_off:
+        chips.append("语音未开")
     if offline:
         chips.append("网络断开")
-    base = dict(chips=tuple(chips), timer_sec=timer_sec)
+    base = dict(chips=tuple(chips), timer_sec=timer_sec, preview=preview)
 
     if page == "idle":
         return PageModel(
@@ -176,6 +182,7 @@ def build_page(page: str, data: Optional[dict] = None, *,
             lines=tuple(lines), buttons=buttons, progress=(step, total),
             alert=(ALERT_TIMER if d.get("timer_alert") else None),
             text_size="step", chips=tuple(chips), timer_sec=timer_sec,
+            preview=preview,
             footer=" · ".join(meta))
     if page == "paused":
         return PageModel(
@@ -272,7 +279,8 @@ def layout(model: PageModel) -> PageModel:
     return PageModel(
         page=model.page, title=model.title, lines=model.lines, buttons=buttons,
         chips=model.chips, progress=model.progress, timer_sec=model.timer_sec,
-        alert=model.alert, footer=model.footer, text_size=model.text_size)
+        alert=model.alert, footer=model.footer, text_size=model.text_size,
+        preview=model.preview)
 
 
 # --------------------------------------------------------------------------
@@ -405,11 +413,17 @@ def compose_image(model: PageModel, fonts: FontCache):
     if model.timer_sec:
         _timer_card(draw, model.timer_sec, fonts.get("timer"), fonts.get("label"))
 
-    # 正文区（到第一个按钮上方）；有计时卡时正文让到左半边，不重叠
+    # 镜头预览：把「我刚看到的那一帧」贴出来，用户才知道系统在看什么
+    photo_size = (232, 174) if model.page in ("recommend", "prep") else (168, 126)
+    photo_box = _preview_card(img, model.preview, fonts, photo_size) if model.preview else None
+
+    # 正文区（到第一个按钮上方）；有计时卡/预览图时正文让位，不重叠
     btn_top = min((b.rect[1] for b in model.buttons if b.rect[3]), default=H - 100)
     body_bottom = btn_top - GAP
     right = W - PAD_X
-    if model.timer_sec and (right - PAD_X) > 420:
+    if photo_box is not None:
+        right = min(right, photo_box[0] - 14)
+    if model.timer_sec and photo_box is None and (right - PAD_X) > 420:
         right = W - PAD_X - 174 - 14
     box = (PAD_X, y, right, body_bottom)
     if model.alert == ALERT_NOTICE:
@@ -528,6 +542,30 @@ def _timer_card(draw, seconds: int, font, label_font):
     draw.text((x0 + 18, 116), "这步还剩", font=label_font, fill=TEXT_3)
     m, s = divmod(max(0, int(seconds)), 60)
     draw.text((x0 + 18, 142), "%d:%02d" % (m, s), font=font, fill=BRAND_INK)
+
+
+def _preview_card(img, jpeg: bytes, fonts, size=(232, 174)):
+    """右上贴一帧镜头画面（等比裁切 + 圆角边框）。解码失败就静默跳过。
+
+    返回贴图框 (x0, y0, x1, y1)，供正文让位；失败返回 None。
+    """
+    try:
+        from PIL import Image, ImageDraw, ImageOps
+        photo = Image.open(io.BytesIO(jpeg)).convert("RGB")
+    except Exception:
+        return None
+    w, h = size
+    x1 = W - PAD_X
+    y0 = 56
+    x0 = x1 - w
+    box = (x0, y0, x1, y0 + h)
+    draw = ImageDraw.Draw(img)
+    draw.rounded_rectangle(box, 10, fill=SURFACE)
+    inner = (w - 6, h - 6)
+    img.paste(ImageOps.fit(photo, inner, method=Image.BILINEAR), (x0 + 3, y0 + 3))
+    draw.rounded_rectangle(box, 10, outline=BORDER, width=2)
+    draw.text((x0 + 8, y0 + h - 22), "镜头里", font=fonts.get("micro"), fill=TEXT_2)
+    return box
 
 
 def _button(img, draw, b: Button, font, meta_font):

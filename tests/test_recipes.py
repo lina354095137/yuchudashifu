@@ -316,3 +316,14 @@ class TestRecommend:
         lib = RecipeLibrary([recipe_from_dict(d)])
         assert lib.recommend(["鸡蛋"]) == []
         assert lib.recommend(["包菜"])[0].kind == "full"
+
+    def test_signature_fallback_is_labelled_and_claims_nothing(self, fixture_dict):
+        """B7：看不清食材时的兜底清单，必须标 kind=signature 且不声称命中任何食材。"""
+        a = _with(fixture_dict, recipe_id="r901", name="甲菜")
+        b = _with(fixture_dict, recipe_id="r902", name="乙菜", tested=True)
+        lib = RecipeLibrary([recipe_from_dict(a), recipe_from_dict(b)])
+        recs = lib.signature(2)
+        assert [r.kind for r in recs] == ["signature", "signature"]
+        assert recs[0].recipe.name == "乙菜"      # 已验证过的菜优先
+        assert all(r.matched == () for r in recs)
+        assert lib.signature(0) == []

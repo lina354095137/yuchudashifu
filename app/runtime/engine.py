@@ -53,6 +53,9 @@ class Engine:
         self.page: str = "idle"
         self.page_data: dict = {}
         self.camera_off: bool = False
+        self.preview: Optional[bytes] = None     # 最近一帧镜头画面（JPEG）
+        self._preview_dirty: bool = False
+        self.voice_off: bool = False             # 无 Key 时顶栏如实标「语音未开」
         self._events: "queue.Queue" = queue.Queue()
         self._last_timer_sec: Optional[int] = None
         self.model: Optional[PageModel] = None
@@ -173,6 +176,7 @@ class Engine:
                 self._camera(True, e.text)
         elif kind == "close_camera":
             self.camera_off = True
+            self.preview = None          # 隐私：关摄像头就不留画面
             if self._camera is not None:
                 self._camera(False, e.text)
         elif kind == "start_sourcing":
@@ -204,14 +208,28 @@ class Engine:
     def show(self, page: str, data: Optional[dict] = None) -> Optional[PageModel]:
         self.page = page
         self.page_data = dict(data or {})
+        # 远端排障用：屏幕看不看得见是一回事，日志必须能证明页面确实变了
+        self._log("页面 → %s%s" % (page, (" · " + str(self.page_data.get("name", "")))
+                                  if self.page_data.get("name") else ""))
         return self._render()
+
+    def set_preview(self, jpeg: Optional[bytes]) -> None:
+        """记下「刚抓到的那一帧」，由主循环下一拍贴到屏幕上。
+
+        线程安全：视觉线程只写字段+置脏标记，**不直接碰屏幕**；
+        真正 show 永远在主循环（避免多线程抢 VO）。
+        """
+        self.preview = jpeg or None
+        self._preview_dirty = True
 
     def _render(self) -> Optional[PageModel]:
         if self.screen is None:
             return None
-        flags = {"camera_off": self.camera_off, "offline": not self.fsm.online}
+        flags = {"camera_off": self.camera_off, "offline": not self.fsm.online,
+                 "preview": self.preview, "voice_off": self.voice_off}
         if self.timers is not None and self.fsm.state == State.COOKING:
             flags["timer_sec"] = self.timers.remaining
+        self._preview_dirty = False
         self.model = self.screen.render(self.page, self.page_data, **flags)
         return self.model
 
@@ -230,6 +248,9 @@ class Engine:
     def tick(self) -> bool:
         """主循环每轮调用：收异步事件、驱动计时、按秒刷新倒计时。返回是否有变化。"""
         changed = self.drain_async() > 0
+        if self._preview_dirty:
+            self._render()
+            changed = True
         if self.timers is not None:
             fired = self.timers.tick()
             if fired is not None:
