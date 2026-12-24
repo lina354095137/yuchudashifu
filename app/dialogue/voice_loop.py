@@ -167,19 +167,25 @@ class VoiceLoop:
             self.ready = True
             self._log("语音已就绪（全双工）")
             sender = loop.create_task(self._sender(client, units))
+            self._pending = ""
             buf: list = []
             last_text = 0.0
             while not stop.is_set():
                 try:
                     ev = await asyncio.wait_for(client.pump(), timeout=0.5)
                 except asyncio.TimeoutError:
-                    if buf and (loop.time() - last_text) > 2.5:
-                        self._flush_text("".join(buf))
+                    if (loop.time() - last_text) > 2.5 and (buf or self._pending):
+                        # 一段话结束：先兜底识别"想做 X"（模型忘发标记时唯一机会）
+                        self._flush_text("".join(buf) + self._pending)
                         buf = []
+                        self._pending = ""
                     continue
                 if ev.kind == "text":
-                    # 逐字下发：必须攒成整段再解析，否则 <<CMD:...>> 会被切断
-                    buf.append(ev.text or "")
+                    # 逐字下发 + 音频分片交错：用**常驻缓冲**拼接，凑齐 >> 立刻解析
+                    self._pending += (ev.text or "")
+                    posted_now = self._drain_markers()
+                    if len(self._pending) > 400:
+                        self._pending = self._pending[-200:]
                     last_text = loop.time()
                     continue
                 if ev.kind == "listen":
@@ -214,6 +220,26 @@ class VoiceLoop:
                     pass
             self._io = None
             self._speaker = None
+
+    def _drain_markers(self) -> int:
+        """从常驻缓冲里捞出**已经闭合**的指令标记并投递。"""
+        from .tools import MARKER_RE, intent_from_marker
+        posted = 0
+        while True:
+            m = MARKER_RE.search(self._pending)
+            if not m:
+                break
+            name = (m.group(1) or "").lower()
+            raw = (m.group(2) or "").strip()
+            self._pending = self._pending[:m.start()] + self._pending[m.end():]
+            intent = intent_from_marker(name, raw)
+            if intent is None:
+                self._log("忽略无法识别的标记：%s:%s" % (name, raw))
+                continue
+            self._log("模型指令 → %s%s" % (intent.intent.value, ("：" + raw) if raw else ""))
+            self.engine.post(intent)
+            posted += 1
+        return posted
 
     def _flush_text(self, text: str) -> int:
         """整段模型文本到齐后再解析标记。
