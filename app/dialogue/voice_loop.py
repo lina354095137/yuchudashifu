@@ -41,6 +41,8 @@ def apply_out_event(ev: OutEvent, *, post: Callable, speaker=None,
     log = logger or (lambda msg: None)
     if ev.kind == "text":
         _clean, markers = extract_markers(ev.text)
+        if ev.text:
+            log("[听到模型] %s" % ev.text[:80])
         posted = 0
         for name, raw in markers:
             intent = intent_from_marker(name, raw)
@@ -51,10 +53,13 @@ def apply_out_event(ev: OutEvent, *, post: Callable, speaker=None,
             posted += 1
         return posted
     if ev.kind == "listen":
+        log("（用户开口，打断播报）")
         if on_listen is not None:
             on_listen()
         return 0
     if ev.kind == "audio":
+        if ev.audio:
+            log("♪ 下行音频 %d 字节" % len(ev.audio))
         if speaker is not None and ev.audio:
             try:
                 speaker.put(f32_to_s16(ev.audio, gain), 24000)
@@ -83,7 +88,8 @@ class VoiceLoop:
                  io_factory: Optional[Callable] = None,
                  connect: Optional[Callable] = None,
                  logger: Optional[Callable] = None,
-                 volume_gain: float = 1.0) -> None:
+                 volume_gain: float = 1.0,
+                 mic_gain: Optional[float] = None) -> None:
         self.engine = engine
         self._key = (api_key or "").strip()
         self._url = url
@@ -92,6 +98,7 @@ class VoiceLoop:
         self._connect = connect
         self._log = logger or (lambda msg: None)
         self._gain = volume_gain
+        self._mic_gain = float(os.environ.get("YQ_MIC_GAIN", 3.0)) if mic_gain is None else float(mic_gain)
         self._io = None
         self._speaker = None
         self.ready = False
@@ -162,7 +169,9 @@ class VoiceLoop:
                 except asyncio.TimeoutError:
                     continue          # 单纯"这一秒没有下行"，不是断线
                 apply_out_event(ev, post=self.engine.post, speaker=self._speaker,
-                                on_listen=self.interrupt, gain=self._gain,
+                                # 官方链路不在 listen 时掐掉播放（AEC 自己处理回声）；
+                                # 板上实测 listen 每秒都会来，一打断就永远听不到整句。
+                                on_listen=None, gain=self._gain,
                                 logger=self._log)
                 if ev.kind == "closed":
                     self._log("服务端关闭会话：%s" % (ev.meta or {}))
@@ -186,10 +195,16 @@ class VoiceLoop:
             self._speaker = None
 
     async def _sender(self, client: RealtimeClient, units) -> None:
+        sent = 0
         while True:
             unit = await units.get()
             try:
-                await client.send_frame(InFrame(s16_to_f32(unit)))
+                # 板上麦克风电平偏低（实测 rms≈800/32768），软件补增益再上行
+                await client.send_frame(InFrame(s16_to_f32(unit, self._mic_gain)))
+                sent += 1
+                if sent % 10 == 1:
+                    self._log("上行音频第 %d 块（%d 字节，增益 %.1f）"
+                              % (sent, len(unit), self._mic_gain))
             except RealtimeError:
                 continue
             except Exception as e:
