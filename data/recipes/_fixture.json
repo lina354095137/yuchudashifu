@@ -1,0 +1,43 @@
+{
+  "recipe_id": "r000",
+  "name": "测试夹具番茄炒蛋",
+  "source": "local",
+  "source_url": "",
+  "servings": "1-2人",
+  "difficulty": 1,
+  "time_min": 10,
+  "ingredients": [
+    {"name": "鸡蛋", "amount": "3个", "substitutable": false, "substitute": ""},
+    {"name": "番茄", "amount": "2个", "substitutable": false, "substitute": ""},
+    {"name": "小葱", "amount": "1根", "substitutable": true, "substitute": "洋葱"}
+  ],
+  "prep_steps": ["番茄切小块", "鸡蛋打散"],
+  "steps": [
+    {
+      "idx": 1,
+      "instruction": "锅烧热，倒一勺油，油热后倒蛋液",
+      "fire_hint": "中火",
+      "duration_sec": null,
+      "done_cue": "蛋液基本凝固",
+      "common_fail": "油没热就下蛋，会粘锅",
+      "rescue": "粘锅了别硬铲，关小火等定型再推"
+    },
+    {
+      "idx": 2,
+      "instruction": "倒番茄翻炒出汁，加盐调味",
+      "fire_hint": "大火",
+      "duration_sec": 60,
+      "done_cue": "番茄出汁变软",
+      "common_fail": "番茄没炒出汁就出锅，味道单薄",
+      "rescue": "加小半碗水再焖半分钟"
+    }
+  ],
+  "fail_points": [
+    {"symptom": "糊了", "advice": "别铲锅底，盛出上层换锅"},
+    {"symptom": "咸了", "advice": "加少量糖或配饭吃"}
+  ],
+  "tested": false,
+  "tester": "",
+  "test_date": "",
+  "safety_note": "离开厨房前请关火"
+}
