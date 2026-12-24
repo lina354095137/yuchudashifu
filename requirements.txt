@@ -4,6 +4,8 @@
 
 # ---- 开发/测试 ----
 pytest>=7.0
+# dev profile 屏幕渲染出 PNG 用（板端走 maix display，不需要 Pillow）
+pillow>=10.0
 
 # ---- 运行时（B3/B5/B6 启用）----
 numpy>=1.24,<2.3
