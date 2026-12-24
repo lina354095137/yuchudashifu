@@ -186,7 +186,9 @@ def test_realtime_url_keeps_existing_query():
         model_o = "MiniCPM-o-5.5"
 
     assert realtime_url(C()).endswith("model=X")
-    assert "mode=video" in realtime_url(C2())
+    # B7 现场：纯语音对话走 mode=audio（video 模式不发视频帧会被服务端断掉）
+    assert "mode=audio" in realtime_url(C2())
+    assert "MiniCPM-o-5.5" in realtime_url(C2())
 
 
 # --------------------------------------------------------------------------

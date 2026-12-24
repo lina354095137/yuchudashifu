@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """御厨大师傅 · MiniCPM-o 实时语音通道（B5，全双工）。
 
@@ -34,7 +34,7 @@ from typing import Any, Optional
 from urllib.parse import quote
 
 DEFAULT_URL = ("wss://api.modelbest.cn/v1/realtime"
-               "?mode=video&model=MiniCPM-o-4.5-Realtime")
+               "?mode=audio&model=MiniCPM-o-5.5")
 MAX_AUDIO_IN = 16000 * 4          # 上行单帧上限：16k 单声道 float32 × 1 秒
 MAX_AUDIO_OUT = 24000 * 4 * 5     # 下行单块上限：24k float32 × 5 秒
 MAX_JPEG = 512 * 1024
@@ -251,13 +251,33 @@ class RealtimeClient:
 
 
 async def _default_connect(url: str, api_key: str, timeout: float):
-    """真实连接（板端 websockets）；头参数名按版本兼容。"""
+    """真实连接（板端 websockets）；头参数名按版本兼容。
+
+    SSL：板上实测（systemd 环境）偶尔报 `unable to get local issuer certificate`，
+    显式用 certifi 的 CA 包（板端已装）即可稳定；没有 certifi 时退回系统默认。
+    """
     import websockets
     major = int(websockets.__version__.split(".")[0])
     header_key = "additional_headers" if major >= 14 else "extra_headers"
     options = {header_key: {"Authorization": "Bearer %s" % api_key}}
+    ctx = _ssl_context()
+    if ctx is not None and url.startswith("wss://"):
+        options["ssl"] = ctx
     return await websockets.connect(url, max_size=2 << 20,
                                     open_timeout=timeout, **options)
+
+
+def _ssl_context():
+    try:
+        import ssl
+
+        try:
+            import certifi
+            return ssl.create_default_context(cafile=certifi.where())
+        except ImportError:
+            return ssl.create_default_context()
+    except Exception:
+        return None
 
 
 def realtime_url(cfg) -> str:
@@ -266,4 +286,4 @@ def realtime_url(cfg) -> str:
     if "?" in url:
         return url
     model = quote(getattr(cfg, "model_o", "MiniCPM-o-5.5"))
-    return "%s?mode=video&model=%s" % (url, model)
+    return "%s?mode=audio&model=%s" % (url, model)

@@ -157,12 +157,18 @@ class VoiceLoop:
             self._log("语音已就绪（全双工）")
             sender = loop.create_task(self._sender(client, units))
             while not stop.is_set():
-                ev = await asyncio.wait_for(client.pump(), timeout=1.0)
+                try:
+                    ev = await asyncio.wait_for(client.pump(), timeout=1.0)
+                except asyncio.TimeoutError:
+                    continue          # 单纯"这一秒没有下行"，不是断线
                 apply_out_event(ev, post=self.engine.post, speaker=self._speaker,
                                 on_listen=self.interrupt, gain=self._gain,
                                 logger=self._log)
                 if ev.kind == "closed":
+                    self._log("服务端关闭会话：%s" % (ev.meta or {}))
                     break
+                if ev.kind == "error":
+                    self._log("服务端报错：%s" % (ev.meta or {}))
         finally:
             self.ready = False
             if sender is not None:
