@@ -191,3 +191,24 @@ class ToolRegistry:
 
 def tool_names() -> tuple:
     return tuple(TOOL_SPECS.keys())
+
+
+def intent_from_marker(name: str, raw: str = "") -> Optional[UserIntent]:
+    """把模型文本里的 `<<CMD:name:arg>>` 翻成 UserIntent（纯函数，**不改任何状态**）。
+
+    语音链路在独立线程里跑，不能直接动状态机；它只投递这个 UserIntent，
+    由主循环统一交给 `Engine.intent()`，与触摸走同一条路径（架构 D8）。
+    参数非法（选菜序号越界、音量方向写错）一律返回 None：宁可不执行，也不猜。
+    """
+    tool = (name or "").strip().lower()
+    spec = TOOL_SPECS.get(tool)
+    if spec is None:
+        return None
+    intent, required, _desc = spec
+    args = _args_from_marker(tool, raw)
+    if ToolRegistry._validate(tool, required, args):
+        return None
+    if tool == "volume":
+        intent = Intent.VOLUME_UP if args.get("dir") == "up" else Intent.VOLUME_DOWN
+        args = {}
+    return UserIntent(intent, args, origin="voice")

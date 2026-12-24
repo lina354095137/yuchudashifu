@@ -292,3 +292,27 @@ class TestRecommend:
         lib = RecipeLibrary([recipe_from_dict(fixture_dict)])
         assert lib.recommend([]) == []
         assert lib.recommend(["", "  "]) == []
+
+    def test_pantry_seasoning_does_not_block_match(self, fixture_dict):
+        """B7 修正：油盐酱醋标成不可替代也不该判成「做不了」。"""
+        d = _with(fixture_dict, ingredients=[
+            {"name": "鸡蛋", "substitutable": False},
+            {"name": "盐", "substitutable": False},
+            {"name": "食用油", "substitutable": False},
+            {"name": "蒜末", "substitutable": False},
+        ])
+        lib = RecipeLibrary([recipe_from_dict(d)])
+        recs = lib.recommend(["鸡蛋"])
+        assert len(recs) == 1
+        assert recs[0].kind == "full"
+        assert recs[0].matched == ("鸡蛋",)
+
+    def test_partial_with_zero_real_match_excluded(self, fixture_dict):
+        """只有配料能替代、一个真食材都没命中 → 不推荐（否则每道菜都能凑）。"""
+        d = _with(fixture_dict, ingredients=[
+            {"name": "包菜", "substitutable": True, "substitute": "圆白菜"},
+            {"name": "生抽", "substitutable": False},
+        ])
+        lib = RecipeLibrary([recipe_from_dict(d)])
+        assert lib.recommend(["鸡蛋"]) == []
+        assert lib.recommend(["包菜"])[0].kind == "full"

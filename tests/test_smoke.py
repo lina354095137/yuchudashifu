@@ -135,8 +135,9 @@ def test_all_packages_importable():
 
 
 def test_main_entry_returns_zero():
+    """B7 起 main() 会进入真实主循环，自检入口改为 --check（只验配置与装配可达）。"""
     from app.main import main
-    assert main() == 0
+    assert main(["--check"]) == 0
 
 
 def test_config_is_immutable():

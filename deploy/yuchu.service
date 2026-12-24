@@ -1,0 +1,27 @@
+[Unit]
+Description=御厨大师傅 · 板端主程序
+Documentation=file:///root/yuchu/README.md
+# launcher 会占住 VO（显示），必须让位；两者互斥，启动本服务即停 launcher
+Conflicts=launcher.service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/yuchu
+Environment=YQ_PROFILE=device
+Environment=YQ_LOG_LEVEL=INFO
+# maix 的 .so 依赖（libonnxruntime 等）在 /usr/local/lib：与 launcher 同一套搜索路径，
+# 否则从 systemd 起来会报 libonnxruntime.so.1 找不到（2026-12-24 板上实测）。
+Environment=LD_LIBRARY_PATH=/usr/local/lib:/usr/lib:/opt/lib:/opt/usr/lib:/soc/lib
+# 有 .env 就加载（KEY 不写进单元文件）
+EnvironmentFile=-/root/yuchu/.env
+ExecStartPre=-/bin/systemctl stop launcher
+ExecStart=/usr/bin/python3 -m app.main
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

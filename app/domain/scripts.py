@@ -122,9 +122,11 @@ def format_step_line(step, total: int) -> str:
 def format_recommendation(rec) -> str:
     """荐菜话术：只用推荐结果里已有的事实，不额外承诺。"""
     duration = ("，大概%d分钟" % rec.recipe.time_min) if rec.recipe.time_min else ""
+    if not rec.matched:      # 主料都得靠替代时，不硬说「你有…」
+        return "按你现有的菜，可以做%s%s。要不要试试？" % (rec.recipe.name, duration)
     return Scripts.fill(
         Scripts.RECOMMEND_ONE,
-        ingredients="、".join(rec.matched) if rec.matched else "你这些菜",
+        ingredients="、".join(rec.matched),
         name=rec.recipe.name,
         duration=duration,
     )

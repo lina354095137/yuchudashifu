@@ -1,0 +1,247 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""御厨大师傅 · 运行时编排（B7）。
+
+职责只有一个：**把状态机吐出的副作用真正执行掉**，并把外部世界的事件喂回状态机。
+它不含任何硬件代码（屏幕/喇叭/网络都以可注入对象传入），因此本机可全测：
+
+    FSM --effects--> Engine --show--> Screen / DeviceScreen
+                           --speak--> SpeechQueue
+                           --start_timer--> TimerService
+                           --persist--> session.json
+                           --start_sourcing--> 检索线程（完成时 engine.post 事件）
+
+刚性约束（与 B2 一致，engine 不越权）：
+- engine 从不修改 step_i，只执行状态机的指令；
+- 视觉/检索结果只作为**事件**回灌，是否改状态由状态机决定；
+- 任何硬件异常都不得中断主循环（屏幕失败只记日志，网络失败走 WebDraftFailed）。
+"""
+from __future__ import annotations
+
+import queue
+from typing import Callable, Optional
+
+from ..domain.fsm import CookingFSM
+from ..domain.scripts import Scripts, trim_period
+from ..events import Intent, State, UserIntent
+from .screen import PageModel
+from .session import restore_into, save_from
+
+
+class Engine:
+    """状态机 + 外设的最小闭环。线程安全边界：`post()` 可在任意线程调用。"""
+
+    def __init__(self, fsm: CookingFSM, *, library=None, screen=None, speech=None,
+                 timers=None, session_path=None, sourcing: Optional[Callable] = None,
+                 vision: Optional[Callable] = None, camera: Optional[Callable] = None,
+                 inject: Optional[Callable] = None,
+                 close_session: Optional[Callable] = None,
+                 logger: Optional[Callable] = None) -> None:
+        self.fsm = fsm
+        self.library = library
+        self.screen = screen
+        self.speech = speech
+        self.timers = timers
+        self.session_path = session_path
+        self._sourcing = sourcing
+        self._vision = vision
+        self._camera = camera
+        self._inject = inject
+        self._close_session = close_session
+        self._log = logger or (lambda msg: None)
+
+        self.page: str = "idle"
+        self.page_data: dict = {}
+        self.camera_off: bool = False
+        self._events: "queue.Queue" = queue.Queue()
+        self._last_timer_sec: Optional[int] = None
+        self.model: Optional[PageModel] = None
+        self.effects_seen: list = []
+
+    # ------------------------------------------------------------------
+    # 启动 / 恢复
+    # ------------------------------------------------------------------
+    def start(self) -> bool:
+        """恢复上次会话并画出第一屏。返回是否真的续上了上次的做菜进度。"""
+        restored = False
+        if self.session_path:
+            try:
+                restored = restore_into(self.fsm, self.session_path, self.library)
+            except Exception as e:      # 会话损坏不阻塞开机
+                self._log("会话恢复失败（按新会话开始）：%s" % e)
+                restored = False
+        self.camera_off = bool(self.fsm.snapshot().get("camera_off_by_user"))
+        self.show(self._home_page(), self._home_data())
+        if restored and self.fsm.recipe is not None:
+            step = self.fsm.current_step()
+            if step is not None:
+                self.say(Scripts.fill(Scripts.RESUMED, idx=step.idx,
+                                      instruction=trim_period(step.instruction)))
+                self.show("cooking", self._cooking_data(step))
+        return restored
+
+    def _home_page(self) -> str:
+        st = self.fsm.state
+        if st in (State.PREP,):
+            return "prep"
+        if st in (State.COOKING, State.PAUSED, State.WATCH_FIRE, State.RESCUE):
+            return "cooking" if st == State.COOKING else "paused"
+        if st == State.DONE:
+            return "done"
+        return "idle"
+
+    def _home_data(self) -> dict:
+        st = self.fsm.state
+        recipe = self.fsm.recipe
+        if recipe is None:
+            return {}
+        if st == State.PREP:
+            return {"name": recipe.name,
+                    "ingredients": ["%s %s" % (i.name, i.amount) for i in recipe.ingredients],
+                    "prep_steps": [s.instruction for s in recipe.steps[:1]]}
+        step = self.fsm.current_step()
+        if step is not None:
+            return self._cooking_data(step)
+        return {}
+
+    def _cooking_data(self, step) -> dict:
+        return {"step": step.idx, "total": self.fsm.total_steps(),
+                "text": step.instruction, "governor": step.fire_hint or "",
+                "duration": step.duration_sec or 0, "done_cue": step.done_cue or ""}
+
+    # ------------------------------------------------------------------
+    # 事件入口
+    # ------------------------------------------------------------------
+    def post(self, event) -> None:
+        """线程安全：检索/视觉线程完成后把事件投进来，由主循环 drain。"""
+        self._events.put(event)
+
+    def drain_async(self, limit: int = 8) -> int:
+        n = 0
+        while n < limit:
+            try:
+                ev = self._events.get_nowait()
+            except queue.Empty:
+                break
+            self.send(ev)
+            n += 1
+        return n
+
+    def send(self, event) -> list:
+        """把事件交给状态机，并执行它产生的副作用。"""
+        return self._run(self.fsm.handle(event))
+
+    def intent(self, it: UserIntent) -> list:
+        return self.send(it)
+
+    def _run(self, effects) -> list:
+        effects = list(effects or ())
+        for e in effects:
+            self.effects_seen.append(e)
+            try:
+                self._apply(e)
+            except Exception as err:     # 单个副作用失败不能拖垮主循环
+                self._log("副作用 %s 执行失败：%s" % (getattr(e, "kind", "?"), err))
+        return effects
+
+    # ------------------------------------------------------------------
+    # 副作用执行
+    # ------------------------------------------------------------------
+    def _apply(self, e) -> None:
+        kind = e.kind
+        if kind == "show":
+            self.show(e.page, e.data)
+        elif kind == "speak":
+            self.say(e.text, priority=e.priority, interruptible=e.interruptible)
+        elif kind == "play_wav":
+            if self.speech is not None:
+                self.speech.play_wav(e.text, priority=e.priority)
+        elif kind == "start_timer":
+            if self.timers is not None:
+                self.timers.start(e.seconds, step_idx=int(e.data.get("step_idx", 0) or 0))
+                self._last_timer_sec = self.timers.remaining
+                self._render()
+        elif kind == "stop_timer":
+            if self.timers is not None:
+                self.timers.stop()
+                self._last_timer_sec = None
+        elif kind == "persist":
+            self.persist()
+        elif kind == "open_camera":
+            self.camera_off = False
+            if self._camera is not None:
+                self._camera(True, e.text)
+        elif kind == "close_camera":
+            self.camera_off = True
+            if self._camera is not None:
+                self._camera(False, e.text)
+        elif kind == "start_sourcing":
+            if self._sourcing is not None:
+                self._sourcing(e.text)
+            else:
+                self._log("未配置检索服务，联网找做法不可用：%s" % e.text)
+        elif kind == "run_vision":
+            if self._vision is not None:
+                self._vision(e.text, e.data)
+        elif kind == "inject_model":
+            if self._inject is not None:
+                self._inject(e.text)
+        elif kind == "close_session":
+            if self._close_session is not None:
+                self._close_session()
+
+    # ------------------------------------------------------------------
+    # 输出
+    # ------------------------------------------------------------------
+    def say(self, text: str, priority: int = 0, interruptible: bool = True) -> None:
+        if not text:
+            return
+        if self.speech is not None:
+            self.speech.say(text, priority=priority, interruptible=interruptible)
+        else:
+            self._log("[说] %s" % text)
+
+    def show(self, page: str, data: Optional[dict] = None) -> Optional[PageModel]:
+        self.page = page
+        self.page_data = dict(data or {})
+        return self._render()
+
+    def _render(self) -> Optional[PageModel]:
+        if self.screen is None:
+            return None
+        flags = {"camera_off": self.camera_off, "offline": not self.fsm.online}
+        if self.timers is not None and self.fsm.state == State.COOKING:
+            flags["timer_sec"] = self.timers.remaining
+        self.model = self.screen.render(self.page, self.page_data, **flags)
+        return self.model
+
+    def persist(self) -> bool:
+        if not self.session_path:
+            return False
+        try:
+            return save_from(self.fsm, self.session_path)
+        except Exception as e:
+            self._log("会话保存失败：%s" % e)
+            return False
+
+    # ------------------------------------------------------------------
+    # 心跳
+    # ------------------------------------------------------------------
+    def tick(self) -> bool:
+        """主循环每轮调用：收异步事件、驱动计时、按秒刷新倒计时。返回是否有变化。"""
+        changed = self.drain_async() > 0
+        if self.timers is not None:
+            fired = self.timers.tick()
+            if fired is not None:
+                self._run(self.fsm.handle(fired))
+                changed = True
+            remaining = self.timers.remaining
+            if remaining != self._last_timer_sec:
+                self._last_timer_sec = remaining
+                if self.fsm.state == State.COOKING:
+                    self._render()
+                    changed = True
+        return changed
+
+    def new_dish_intent(self, name: str) -> list:
+        return self.intent(UserIntent(Intent.NEW_DISH, {"name": name}, origin="text"))

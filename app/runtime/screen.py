@@ -93,13 +93,21 @@ class PageModel:
         return tuple(b.intent for b in self.buttons)
 
 
+def _clip(text: str, limit: int) -> str:
+    text = (text or "").strip()
+    return text if len(text) <= limit else text[:limit - 1] + "…"
+
+
 def _items(data: dict) -> list:
     raw = data.get("items") or []
     out = []
     for i, item in enumerate(raw):
         if isinstance(item, dict):
+            reason = str(item.get("reason") or "")
+            # 理由里「可以做X」与本行菜名重复，去掉；再按一行能放下的长度收敛
+            brief = reason.split("，可以做")[0].strip()
             out.append((item.get("idx") or i + 1, str(item.get("name") or ""),
-                        str(item.get("reason") or "")))
+                        _clip(brief, 16)))
         else:
             out.append((i + 1, str(item), ""))
     return out
@@ -146,11 +154,14 @@ def build_page(page: str, data: Optional[dict] = None, *,
     if page == "cooking":
         step = int(d.get("step") or 0)
         total = int(d.get("total") or 0)
-        lines: list = [str(d.get("text") or "")]
+        # 正文只放「这一步做什么」；火候/出锅信号进脚注，避免大字挤掉关键信息
+        meta: list = []
         if d.get("governor"):
-            lines.append("火：%s" % d["governor"])
+            meta.append("火：%s" % d["governor"])
         if d.get("done_cue"):
-            lines.append("看到%s就行" % d["done_cue"])
+            meta.append("看到%s就行" % d["done_cue"])
+        meta.append("离开厨房前请关火。")
+        lines: list = [str(d.get("text") or "")]
         if d.get("timer_alert"):
             chips.insert(0, "到点")
         buttons = (
@@ -164,7 +175,8 @@ def build_page(page: str, data: Optional[dict] = None, *,
             page=page, title="第%d步 / 共%d步" % (step, total) if total else "做菜",
             lines=tuple(lines), buttons=buttons, progress=(step, total),
             alert=(ALERT_TIMER if d.get("timer_alert") else None),
-            text_size="step", chips=tuple(chips), timer_sec=timer_sec)
+            text_size="step", chips=tuple(chips), timer_sec=timer_sec,
+            footer=" · ".join(meta))
     if page == "paused":
         return PageModel(
             page=page, title="先停一下",
@@ -267,16 +279,20 @@ def layout(model: PageModel) -> PageModel:
 # 渲染（Pillow）
 # --------------------------------------------------------------------------
 _FONT_CANDIDATES = (
+    # 板端（MaixCAM2）实测可用：思源黑体；sans.ttf 同为中文可显示字体（B7 验证）
+    "/maixapp/share/font/SourceHanSansCN-Regular.otf",
+    "/maixapp/share/font/sans.ttf",
     r"C:\Windows\Fonts\msyh.ttc",
     r"C:\Windows\Fonts\msyhbd.ttc",
     r"C:\Windows\Fonts\simhei.ttf",
     "/usr/share/fonts/truetype/wqy/wqy-microhei.ttc",
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     "/maixapp/fonts/NotoSansCJK-Regular.ttc",
+    # 最后才退化到无中文字形的西文字体（只会显示方块，仅用于不崩）
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 )
 
-_SIZES = {"display": 54, "step": 44, "body": 24, "h2": 30,
+_SIZES = {"display": 54, "step": 36, "body": 24, "h2": 30,
           "btn": 29, "meta": 20, "label": 18, "micro": 16, "timer": 46}
 
 
@@ -287,18 +303,49 @@ def resolve_font_path(explicit: Optional[str] = None) -> str:
     raise ScreenError("找不到中文字体：请设置 YQ_FONT_PATH 指向一个 .ttf/.ttc")
 
 
+_CJK_HINTS = ("sourcehansans", "noto", "msyh", "simhei", "wqy", "cjk", "hei", "song")
+
+
+def font_looks_cjk(path: str) -> bool:
+    """粗判字体文件是否带中文字形（按文件名）。
+
+    不追求严谨：目的只是**在字体退化成西文字体时大声报警**，
+    避免整屏中文变成方块还以为是"渲染成功"（板上实测踩过这个坑）。
+    """
+    name = Path(path or "").name.lower()
+    return any(h in name for h in _CJK_HINTS) or name.startswith("sans")
+
+
+class FontCache:
+    """字体缓存：dev（PNG）与 device（真屏）共用同一套字号与字体文件。"""
+
+    def __init__(self, font_path: Optional[str] = None) -> None:
+        self.font_path = font_path
+        self._fonts: dict = {}
+
+    def get(self, size_key: str):
+        from PIL import ImageFont
+        size = _SIZES.get(size_key, 24)
+        key = (size_key, size)
+        if key not in self._fonts:
+            if self.font_path is None:
+                self.font_path = resolve_font_path()
+            self._fonts[key] = ImageFont.truetype(self.font_path, size)
+        return self._fonts[key]
+
+
 class Screen:
     """dev：每次页面变化渲染一张 PNG（同时更新 latest.png）。
 
-    device 真屏在 B7 换成 maix display，`render()` 的调用方无需改动。
+    device 真屏见 `display_device.DeviceScreen`，两者共用 `compose_image`，
+    所以本机看到的版式与板端一致，`render()` 的调用方无需区分。
     """
 
     def __init__(self, out_dir, font_path: Optional[str] = None, enabled: bool = True):
         self._out_dir = Path(out_dir)
-        self._font_path = font_path
+        self.fonts = FontCache(font_path)
         self._enabled = enabled
         self._last: Optional[PageModel] = None
-        self._fonts: dict = {}
 
     @property
     def last_model(self) -> Optional[PageModel]:
@@ -312,87 +359,79 @@ class Screen:
         if not self._enabled:
             return model
         try:
-            self._draw(model, save_as or model.page)
+            img = compose_image(model, self.fonts)
+            self._out_dir.mkdir(parents=True, exist_ok=True)
+            img.save(self._out_dir / ("%s.png" % (save_as or model.page)))
+            img.save(self._out_dir / "latest.png")
         except ScreenError:
             raise
         except Exception as e:   # 屏幕问题不能中断做菜流程
             print("[屏幕] 渲染失败：%s" % e, file=sys.stderr)
         return model
 
-    # ---- 绘制 ----
-    def _draw(self, model: PageModel, name: str) -> None:
-        from PIL import Image, ImageDraw
 
-        self._out_dir.mkdir(parents=True, exist_ok=True)
-        img = _background()
-        draw = ImageDraw.Draw(img)
+def compose_image(model: PageModel, fonts: FontCache):
+    """把页面模型画成一张 640×480 的 PIL 图（dev 存 PNG，device 推屏）。"""
+    from PIL import Image, ImageDraw
 
-        # 顶栏：品牌名 + 常驻角标
-        draw.text((PAD_X, 14), "御厨大师傅", font=self._font("label"), fill=TEXT_3)
-        x = W - PAD_X
-        for chip in reversed(model.chips):
-            f = self._font("label")
-            w = draw.textlength(chip, font=f) + 20
-            x -= w
-            _chip(draw, (x, 10, x + w, 40), chip, f)
-            x -= 8
+    img = _background()
+    draw = ImageDraw.Draw(img)
 
-        # 标题 + 进度
-        big_title = model.text_size == "display"
-        draw.text((PAD_X, 50 if big_title else 54), model.title,
-                  font=self._font("display" if big_title else "h2"), fill=TEXT_1)
-        y = 126 if big_title else 94
-        if model.progress and model.progress[1]:
-            cur, total = model.progress
-            bar_y = 96
-            draw.rounded_rectangle((PAD_X, bar_y, W - PAD_X, bar_y + 8), 4, fill=SURFACE_2)
-            w = int((W - 2 * PAD_X) * min(1.0, cur / float(total)))
-            if w > 0:
-                draw.rounded_rectangle((PAD_X, bar_y, PAD_X + max(w, 8), bar_y + 8), 4,
-                                       fill=(ALERT if model.alert == ALERT_TIMER else BRAND))
-            y = bar_y + 22
+    # 顶栏：品牌名 + 常驻角标
+    draw.text((PAD_X, 14), "御厨大师傅", font=fonts.get("label"), fill=TEXT_3)
+    x = W - PAD_X
+    for chip in reversed(model.chips):
+        f = fonts.get("label")
+        w = draw.textlength(chip, font=f) + 20
+        x -= w
+        _chip(draw, (x, 10, x + w, 40), chip, f)
+        x -= 8
 
-        if model.timer_sec:
-            _timer_card(draw, model.timer_sec, self._font("timer"), self._font("label"))
+    # 标题 + 进度
+    big_title = model.text_size == "display"
+    draw.text((PAD_X, 50 if big_title else 54), model.title,
+              font=fonts.get("display" if big_title else "h2"), fill=TEXT_1)
+    y = 126 if big_title else 94
+    if model.progress and model.progress[1]:
+        cur, total = model.progress
+        bar_y = 96
+        draw.rounded_rectangle((PAD_X, bar_y, W - PAD_X, bar_y + 8), 4, fill=SURFACE_2)
+        w = int((W - 2 * PAD_X) * min(1.0, cur / float(total)))
+        if w > 0:
+            draw.rounded_rectangle((PAD_X, bar_y, PAD_X + max(w, 8), bar_y + 8), 4,
+                                   fill=(ALERT if model.alert == ALERT_TIMER else BRAND))
+        y = bar_y + 22
 
-        # 正文区（到第一个按钮上方）；有计时卡时正文让到左半边，不重叠
-        btn_top = min((b.rect[1] for b in model.buttons if b.rect[3]), default=H - 100)
-        body_bottom = btn_top - GAP
-        right = W - PAD_X
-        if model.timer_sec and (right - PAD_X) > 420:
-            right = W - PAD_X - 174 - 14
-        box = (PAD_X, y, right, body_bottom)
-        if model.alert == ALERT_NOTICE:
-            _alert_card(draw, box, self._font("body"), model.lines, "body",
-                        NOTICE_SURFACE, NOTICE_INK, NOTICE_INK, None, dashed=False)
-        elif model.alert == ALERT_SAFETY:
-            _alert_card(draw, box, self._font("step") if model.text_size == "step"
-                        else self._font("body"), model.lines, model.text_size,
-                        ALERT_SURFACE, ALERT_LINE, ALERT_INK, None)
-        else:
-            # 到点（ALERT_TIMER）只靠顶栏整词角标 + 进度条变色，正文仍留给步骤
-            _body(draw, box, model, self._font(model.text_size))
+    if model.timer_sec:
+        _timer_card(draw, model.timer_sec, fonts.get("timer"), fonts.get("label"))
 
-        # 按钮
-        for b in model.buttons:
-            if b.rect[3]:
-                _button(img, draw, b, self._font("btn"), self._font("meta"))
-        if model.footer:
-            draw.text((PAD_X, H - PAD_BOTTOM - 14), model.footer,
-                      font=self._font("micro"), fill=TEXT_3)
+    # 正文区（到第一个按钮上方）；有计时卡时正文让到左半边，不重叠
+    btn_top = min((b.rect[1] for b in model.buttons if b.rect[3]), default=H - 100)
+    body_bottom = btn_top - GAP
+    right = W - PAD_X
+    if model.timer_sec and (right - PAD_X) > 420:
+        right = W - PAD_X - 174 - 14
+    box = (PAD_X, y, right, body_bottom)
+    if model.alert == ALERT_NOTICE:
+        _alert_card(draw, box, fonts.get("body"), model.lines, "body",
+                    NOTICE_SURFACE, NOTICE_INK, NOTICE_INK, None, dashed=False)
+    elif model.alert == ALERT_SAFETY:
+        _alert_card(draw, box, fonts.get("step") if model.text_size == "step"
+                    else fonts.get("body"), model.lines, model.text_size,
+                    ALERT_SURFACE, ALERT_LINE, ALERT_INK, None)
+    else:
+        # 到点（ALERT_TIMER）只靠顶栏整词角标 + 进度条变色，正文仍留给步骤
+        _body(draw, box, model, fonts.get(model.text_size),
+              small_font=fonts.get("meta") if model.text_size == "step" else None)
 
-        img.save(self._out_dir / ("%s.png" % name))
-        img.save(self._out_dir / "latest.png")
-
-    def _font(self, size_key: str):
-        from PIL import ImageFont
-        size = _SIZES.get(size_key, 24)
-        key = (size_key, size)
-        if key not in self._fonts:
-            if self._font_path is None:
-                self._font_path = resolve_font_path()
-            self._fonts[key] = ImageFont.truetype(self._font_path, size)
-        return self._fonts[key]
+    # 按钮
+    for b in model.buttons:
+        if b.rect[3]:
+            _button(img, draw, b, fonts.get("btn"), fonts.get("meta"))
+    if model.footer:
+        draw.text((PAD_X, H - PAD_BOTTOM - 14), model.footer,
+                  font=fonts.get("micro"), fill=TEXT_3)
+    return img
 
 
 def _background():
@@ -437,20 +476,22 @@ def _wrap(draw, text: str, font, max_w: int) -> list:
     return lines
 
 
-def _body(draw, box, model: PageModel, font):
+def _body(draw, box, model: PageModel, font, small_font=None):
+    """正文。第一行是「这一步做什么」（大字），其余是火候/出锅信号（小字）。"""
     x0, y0, x1, y1 = box
     max_w = x1 - x0
-    line_h = int(font.size * (1.3 if model.text_size == "step" else 1.5))
     y = y0 + 6
     shown = 0
     last = (x0, y)
     for i, text in enumerate(model.lines):
-        for sub in _wrap(draw, text, font, max_w):
+        f = font if (i == 0 or small_font is None) else small_font
+        line_h = int(f.size * (1.3 if model.text_size == "step" else 1.5))
+        for sub in _wrap(draw, text, f, max_w):
             if y + line_h > y1:
                 _ellipsis(draw, font, last)
                 return
-            draw.text((x0, y), sub, font=font, fill=TEXT_1 if i == 0 else TEXT_2)
-            last = (x0 + draw.textlength(sub, font=font) + 4, y)
+            draw.text((x0, y), sub, font=f, fill=TEXT_1 if i == 0 else TEXT_2)
+            last = (x0 + draw.textlength(sub, font=f) + 4, y)
             y += line_h
             shown += 1
     if shown == 0:

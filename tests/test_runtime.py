@@ -75,9 +75,11 @@ def test_cooking_page_has_progress_step_buttons():
 
 
 def test_cooking_page_passes_done_cue_and_timer():
+    """B7：出锅信号与火候移到脚注（大字正文字号变大后放不下），步骤正文只留一句话。"""
     m = layout(build_page("cooking", {"step": 1, "total": 3, "text": "翻炒。",
                                       "done_cue": "变色"}, timer_sec=45))
-    assert any("变色" in line for line in m.lines)
+    assert any("变色" in line for line in [m.footer])
+    assert any("翻炒" in line for line in m.lines)
     assert m.timer_sec == 45
 
 

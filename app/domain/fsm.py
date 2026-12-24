@@ -265,7 +265,7 @@ class CookingFSM:
         if len(lines) == 1:
             effs.append(speak(lines[0]))
         else:
-            items = "；".join("%s%s" % ("一二三四五"[i], l) for i, l in enumerate(lines))
+            items = "；".join("%s、%s" % ("一二三四五"[i], l) for i, l in enumerate(lines))
             effs.append(speak(Scripts.fill(
                 Scripts.RECOMMEND_MANY, count=len(lines), items=items)))
         effs.append(show("recommend", items=[
@@ -282,6 +282,8 @@ class CookingFSM:
                 n = int(n)
             except (TypeError, ValueError):
                 return [speak("说第几个，屏幕上点一下也行。")]
+            if not self._recommendations:
+                return [speak("现在还没推荐出菜，先说说家里有什么。")]
             if not 1 <= n <= min(len(self._recommendations), MAX_INGREDIENT_VOICE):
                 return [speak("没这个选项，说一到%d。" % min(len(self._recommendations), MAX_INGREDIENT_VOICE))]
             rec = self._recommendations[n - 1]

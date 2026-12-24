@@ -21,6 +21,15 @@ from typing import Iterable, Optional
 
 from .models import Recipe, RecipeValidationError, recipe_from_dict
 
+# 常备调料/香辛料：几乎每个家庭厨房都有，缺了不该把整道菜判成「做不了」。
+# 只用于荐菜匹配（不算命中、也不算缺失），不影响做菜步骤与用量。
+PANTRY = frozenset({
+    "盐", "白糖", "红糖", "冰糖", "糖", "食用油", "油", "生抽", "老抽",
+    "醋", "香醋", "料酒", "淀粉", "生粉", "蚝油", "香油", "胡椒粉", "白胡椒",
+    "黑胡椒", "花椒", "花椒粉", "干辣椒", "辣椒油", "豆瓣酱", "葱", "葱花",
+    "姜", "姜片", "姜末", "蒜", "蒜末", "蒜片", "水",
+})
+
 
 @dataclass(frozen=True)
 class Recommendation:
@@ -74,12 +83,15 @@ class RecipeLibrary:
         for ing in r.ingredients:
             if ing.name in user_set:
                 matched.append(ing.name)
+            elif ing.name in PANTRY:
+                continue          # 油盐酱醋这类常备调料：不算缺，也不冒充满足
             elif ing.substitutable:
                 missing_sub.append(ing)
             else:
                 missing_main.append(ing.name)
-        if missing_main:
-            return None  # 主料不齐：不硬凑（PRD F1）
+        if missing_main or not matched:
+            # 主料不齐、或一个真食材都没命中：不硬凑（PRD F1）
+            return None
         kind = "full" if not missing_sub else "partial"
         reason = _build_reason(r, matched, missing_sub)
         return Recommendation(
