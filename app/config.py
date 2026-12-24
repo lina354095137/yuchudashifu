@@ -31,6 +31,7 @@ class ConfigError(ValueError):
 class AppConfig:
     profile: str = "dev"
     api_base: str = "https://api.modelbest.cn/v1"
+    api_key: str = ""   # 模型 Key（o/V/文本共用）；只在内存流转，不打印
     realtime_url: str = "wss://api.modelbest.cn/v1/realtime"
     model_o: str = "MiniCPM-o-5.5"
     model_v: str = "MiniCPM-V-4.7-35B-A3B"
@@ -142,6 +143,7 @@ def load_config(env: Optional[Mapping[str, str]] = None,
     return AppConfig(
         profile=profile,
         api_base=get("YQ_API_BASE", "https://api.modelbest.cn/v1"),
+        api_key=get("YQ_API_KEY", ""),
         realtime_url=get("YQ_REALTIME_URL", "wss://api.modelbest.cn/v1/realtime"),
         model_o=get("YQ_MODEL_O", "MiniCPM-o-5.5"),
         model_v=get("YQ_MODEL_V", "MiniCPM-V-4.7-35B-A3B"),

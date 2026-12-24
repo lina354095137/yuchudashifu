@@ -32,11 +32,12 @@ def setup_logging(level: str) -> None:
 def build_startup_summary(cfg: AppConfig) -> str:
     """启动摘要。铁律：不打印任何 Key 明文。"""
     bocha_state = "已配置" if cfg.bocha_api_key else "未配置"
+    model_key_state = "已配置" if cfg.api_key else "未配置"
     return (
         "御厨大师傅启动 | profile=%s | offline=%s | api_base=%s"
-        " | 视觉=%s | 文本=%s | 实时语音=%s | 博查Key=%s"
+        " | 视觉=%s | 文本=%s | 实时语音=%s | 模型Key=%s | 博查Key=%s"
         % (cfg.profile, "是" if cfg.offline else "否", cfg.api_base,
-           cfg.model_v, cfg.model_text, cfg.model_o, bocha_state)
+           cfg.model_v, cfg.model_text, cfg.model_o, model_key_state, bocha_state)
     )
 
 

@@ -98,17 +98,25 @@ def fmt_duration(seconds: Optional[int]) -> str:
     return "%d分%d秒" % (m, s)
 
 
+def trim_period(text: Optional[str]) -> str:
+    """去掉句尾标点，避免拼进话术模板后出现「。。」。只动标点，不动内容。"""
+    t = (text or "").strip()
+    while t and t[-1] in "。．.；;，,":
+        t = t[:-1].rstrip()
+    return t
+
+
 def format_step_line(step, total: int) -> str:
     """单步播报（有时长才说时长，PRD A3）。"""
     fire = ("%s。" % step.fire_hint) if step.fire_hint else ""
     if step.duration_sec:
         return Scripts.fill(
             Scripts.STEP_TIMED,
-            idx=step.idx, instruction=step.instruction, fire=fire,
+            idx=step.idx, instruction=trim_period(step.instruction), fire=fire,
             duration=fmt_duration(step.duration_sec),
         )
     return Scripts.fill(
-        Scripts.STEP, idx=step.idx, instruction=step.instruction, fire=fire)
+        Scripts.STEP, idx=step.idx, instruction=trim_period(step.instruction), fire=fire)
 
 
 def format_recommendation(rec) -> str:

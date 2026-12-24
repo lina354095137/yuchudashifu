@@ -41,7 +41,7 @@ from ..events import (
     start_timer,
     stop_timer,
 )
-from .scripts import Scripts, fmt_duration, format_recommendation, format_step_line
+from .scripts import Scripts, fmt_duration, format_recommendation, format_step_line, trim_period
 
 MAX_INGREDIENT_VOICE = 3  # 荐菜播报最多念几道
 
@@ -337,7 +337,7 @@ class CookingFSM:
             self._step_i -= 1
             step = self.current_step()
             return [stop_timer(),
-                    speak(Scripts.fill(Scripts.STEP_BACK, idx=step.idx, instruction=step.instruction)),
+                    speak(Scripts.fill(Scripts.STEP_BACK, idx=step.idx, instruction=trim_period(step.instruction))),
                     show("cooking", step=step.idx, total=self.total_steps(),
                          text=step.instruction, governor=step.fire_hint or ""),
                     persist()]
@@ -397,7 +397,7 @@ class CookingFSM:
             step = self.current_step()
             if step:
                 return [speak(Scripts.fill(
-                    Scripts.STEP_REPEAT, idx=step.idx, instruction=step.instruction))]
+                    Scripts.STEP_REPEAT, idx=step.idx, instruction=trim_period(step.instruction)))]
         if st == State.PREP and self._recipe:
             items = ["%s %s" % (i.name, i.amount) for i in self._recipe.ingredients]
             return [speak(Scripts.fill(Scripts.PREP_START, ingredients="，".join(items)))]
@@ -428,7 +428,7 @@ class CookingFSM:
         if back == State.COOKING:
             step = self.current_step()
             effs = [speak(Scripts.fill(
-                Scripts.RESUMED, idx=step.idx, instruction=step.instruction)),
+                Scripts.RESUMED, idx=step.idx, instruction=trim_period(step.instruction))),
                 show("cooking", step=step.idx, total=self.total_steps(),
                      text=step.instruction, governor=step.fire_hint or "")]
             if step.duration_sec:
