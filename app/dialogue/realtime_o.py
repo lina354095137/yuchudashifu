@@ -68,11 +68,21 @@ class InFrame:
     jpeg: bytes = b""
 
 
+HARD_RULES = """【三条硬规矩，优先于下面所有人设】
+1. 用户报菜名 / 说想做某道菜时，先看【菜谱库】：
+   - 在库里 → 正常带着做；
+   - 不在库里 → **立刻只输出标记** <<CMD:find_recipe:菜名>>，再说一句「这个我没做过，我上网给你找做法」。
+     这时**一个字步骤都不要讲**，也不要说「一般是这样做」。
+2. 用户下了指令（好了/下一步/停一下/继续/看火/关摄像头/结束…），文本末尾必须带对应标记。
+3. 标记只出现在文本里，念出来时不要念 <<>> 和里面的英文。
+"""
+
+
 def build_system_prompt(persona: str, *, extra: str = "") -> str:
-    """人设 + 指令标记协议。标记只出现在文本里，不进音频。"""
+    """硬规矩 + 人设 + 指令标记协议。标记只出现在文本里，不进音频。"""
     from .tools import MARKER_HINT
     base = (persona or "").strip()
-    return "\n".join(x for x in (base, MARKER_HINT, (extra or "").strip()) if x)
+    return "\n".join(x for x in (HARD_RULES, base, MARKER_HINT, (extra or "").strip()) if x)
 
 
 class RealtimeProtocol:

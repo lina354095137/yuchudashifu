@@ -135,8 +135,12 @@ class Engine:
         return self._run(self.fsm.handle(event))
 
     def intent(self, it: UserIntent) -> list:
-        if getattr(it, "intent", None) == Intent.CAMERA_OFF:
-            self.preview = None          # 用户手动关摄像头：立刻清掉画面
+        kind = getattr(it, "intent", None)
+        if kind == Intent.CAMERA_OFF:
+            self.camera_off = True       # 只有用户亲口/亲手关，才置这个状态
+            self.preview = None          # 并立刻清掉画面（隐私）
+        elif kind == Intent.CAMERA_ON:
+            self.camera_off = False
         return self.send(it)
 
     def _run(self, effects) -> list:
@@ -177,9 +181,8 @@ class Engine:
             if self._camera is not None:
                 self._camera(True, e.text)
         elif kind == "close_camera":
-            self.camera_off = True
-            # 注意：这里**不**清预览图。capture→close 是正常流程，照片刚拍的，
-            # 清掉就等于用户永远看不到"我看的是什么"；只有用户手动关摄像头才清。
+            # 抓完就关摄像头是正常流程，**不代表用户关了摄像头**：
+            # 这里不改 camera_off，否则顶栏会一直显示"摄像头 关"（真机踩过）。
             if self._camera is not None:
                 self._camera(False, e.text)
         elif kind == "start_sourcing":
