@@ -20,23 +20,26 @@ from ..events import Intent, State
 # ---- 词表：(Intent, 同义词列表)。匹配按「长词优先」避免「好了」被「好」抢先 ----
 TABLE = [
     (Intent.WAKE, ["大师傅", "小厨"]),
-    (Intent.START_RECOMMEND, ["今天吃什么", "帮我推荐个菜", "推荐个菜", "看看能做什么", "吃什么好"]),
+    (Intent.ACK_DISCLAIMER, ["知道了开始用", "知道了", "开始用", "明白了"]),
+    (Intent.START_RECOMMEND, ["今天吃什么", "帮我推荐个菜", "推荐个菜", "看看能做什么", "吃什么好", "再看看", "再看一次", "重看一次", "重新看", "重新识别"]),
     (Intent.CONFIRM_NO, ["不行", "换一道", "不要这个", "重新找", "不用了", "算了"]),
+    (Intent.CANCEL, ["取消", "取消吧", "回去荐菜", "不找了", "不跳了"]),
     (Intent.CONFIRM_YES, ["可以", "行", "就这个做法", "确认", "开始吧", "试试"]),
-    (Intent.STOP_WATCH, ["好了不用看了", "不用看了", "别看了", "看完了"]),
-    (Intent.WATCH_FIRE, ["帮我看下火", "看下火", "火是不是太大", "火大不大", "看火"]),
+    (Intent.STOP_WATCH, ["好了不用看了", "不用看了", "别看了", "看完了", "不看了"]),
+    (Intent.WATCH_FIRE, ["帮我看下火", "看下火", "火是不是太大", "火大不大", "看火",
+                         "再帮我看一眼"]),
     (Intent.RESCUE, ["糊了", "咸了", "太咸", "水放多了", "粘锅了", "焦了"]),
     (Intent.ASK_DURATION, ["这步要多久", "还要多久", "几分钟", "要多久"]),
     (Intent.REPEAT, ["再说一遍", "没听清", "重复", "再说一次"]),
-    (Intent.SKIP, ["跳过这步", "这步不用", "略过", "跳过"]),
+    (Intent.SKIP, ["跳过这步", "这步不用", "略过", "跳过", "确定跳过"]),
     (Intent.BACK, ["上一步", "回去", "刚才那步", "前一步"]),
     (Intent.PAUSE, ["等下", "停一下", "等会儿", "稍等", "等一下"]),
-    (Intent.RESUME, ["继续", "接着来", "接着做"]),
+    (Intent.RESUME, ["继续", "接着来", "接着做", "再等一会儿", "再等会儿", "再等等"]),
     (Intent.CAMERA_OFF, ["关摄像头", "关掉镜头", "别看了", "关镜头"]),
     (Intent.CAMERA_ON, ["开摄像头", "打开镜头", "开镜头"]),
     (Intent.VOLUME_UP, ["大声点", "声音大一点", "听不清", "大点声"]),
     (Intent.VOLUME_DOWN, ["小声点", "声音小一点", "小点声"]),
-    (Intent.END, ["结束", "不做了", "退出", "关掉"]),
+    (Intent.END, ["结束", "不做了", "退出", "关掉", "回待机"]),
     (Intent.PREP_DONE, ["备好了", "齐了", "弄完了"]),
     (Intent.NEXT, ["下一步", "可以了", "做完了"]),
 ]
@@ -49,7 +52,7 @@ _CN_NUM = {"一": 1, "二": 2, "三": 3, "四": 4, "五": 5,
            "1": 1, "2": 2, "3": 3, "4": 4, "5": 5}
 _SELECT_PAT = re.compile(r"(?:就|要|选)?第?\s*([一二三四五1-5])\s*(?:个|道)?")
 _NEW_DISH_PAT = re.compile(
-    r"(?:我想做|教我做|做个|想做|要做)\s*([^\s，。！？,.!?]{1,10})")
+    r"(?:我想做|教我做|做个|做|想做|要做)\s*([^\s，。！？,.!?]{1,10})")
 
 
 def _norm(text: str) -> str:
@@ -95,6 +98,10 @@ def parse_intent(text: str, state: State) -> Optional[Intent]:
     t = _norm(text)
     if not t:
         return None
+
+    # 0) 状态相关的同词消解：看火页里「再看一次」= 重跑看火；荐菜页里才是重新识别
+    if state == State.WATCH_FIRE and ("再看一次" in t or "再帮我看一眼" in t):
+        return Intent.WATCH_FIRE
 
     # 1) 明确指令：按同义词长度降序，避免短词吃掉长词
     best = None

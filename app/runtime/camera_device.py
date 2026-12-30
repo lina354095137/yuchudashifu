@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import threading
 from typing import Callable, Optional
 
 
@@ -27,28 +28,30 @@ class CameraSource:
         self._factory = factory or (lambda: _default_factory(size))
         self._size = size
         self._log = logger or (lambda msg: None)
+        self._lock = threading.Lock()   # 看菜/看火/用户开镜头可能并发，串行化抓帧
         self.frames = 0
 
     def capture_jpeg(self) -> bytes:
-        cam = None
-        try:
-            cam = self._factory()
-            img = cam.read()
-            # 板上实测（MaixCAM2，maix 4.x）：to_jpeg() **返回一个新的、已编码的 Image**，
-            # 原图不变；取字节要对该返回值调用 to_bytes()。
-            jpeg_img = img.to_jpeg() if hasattr(img, "to_jpeg") else img
-            data = jpeg_img.to_bytes() if hasattr(jpeg_img, "to_bytes") else b""
-            if not data or not data[:2] == b"\xff\xd8":
-                self._log("抓帧不是 JPEG（%d 字节），丢弃" % len(data or b""))
+        with self._lock:
+            cam = None
+            try:
+                cam = self._factory()
+                img = cam.read()
+                # 板上实测（MaixCAM2，maix 4.x）：to_jpeg() **返回一个新的、已编码的 Image**，
+                # 原图不变；取字节要对该返回值调用 to_bytes()。
+                jpeg_img = img.to_jpeg() if hasattr(img, "to_jpeg") else img
+                data = jpeg_img.to_bytes() if hasattr(jpeg_img, "to_bytes") else b""
+                if not data or not data[:2] == b"\xff\xd8":
+                    self._log("抓帧不是 JPEG（%d 字节），丢弃" % len(data or b""))
+                    return b""
+                self.frames += 1
+                return bytes(data)
+            except Exception as e:
+                self._log("摄像头抓帧失败：%s" % e)
                 return b""
-            self.frames += 1
-            return bytes(data)
-        except Exception as e:
-            self._log("摄像头抓帧失败：%s" % e)
-            return b""
-        finally:
-            if cam is not None:
-                try:
-                    cam.close()
-                except Exception:
-                    pass
+            finally:
+                if cam is not None:
+                    try:
+                        cam.close()
+                    except Exception:
+                        pass

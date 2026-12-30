@@ -286,6 +286,8 @@ def test_persona_without_library_tells_model_to_search():
 
 def test_intent_from_marker_maps_known_tools():
     assert intent_from_marker("next").intent == Intent.NEXT
+    assert intent_from_marker("知道了").intent == Intent.ACK_DISCLAIMER
+    assert intent_from_marker("ack_disclaimer").intent == Intent.ACK_DISCLAIMER
     it = intent_from_marker("select_dish", "2")
     assert it.intent == Intent.SELECT_DISH and it.args["index"] == 2
     assert intent_from_marker("find_recipe", "青椒肉丝").args["name"] == "青椒肉丝"
@@ -340,6 +342,59 @@ def test_apply_out_event_listen_triggers_interrupt():
 
 
 # --------------------------------------------------------------------------
+# 本地播报 -> 官方 AudioIO 扬声器（与实时下行共用唯一 aplay）
+# --------------------------------------------------------------------------
+class _FakeOfficialSpeaker:
+    def __init__(self):
+        self.puts = []
+
+    def put(self, pcm, rate):
+        self.puts.append((len(pcm), rate))
+
+
+class _FakeAudioIO:
+    def __init__(self):
+        self.speaker = _FakeOfficialSpeaker()
+        self.starts = 0
+
+    def start_speaker(self):
+        self.starts += 1
+        return self.speaker
+
+
+def test_audio_io_wav_player_pushes_resampled_pcm_to_official_speaker(tmp_path):
+    """真机（12/29）：实时会话的官方 aplay 独占声卡，本地 TTS 另起 aplay 一律 EBUSY，
+    备料/步骤播报完全没声。改为把 WAV 转成 24k 塞进官方 Speaker（同一条 aplay）。"""
+    import wave
+    from app.runtime.audio_device import AudioIOWavPlayer
+
+    path = tmp_path / "line.wav"
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(48000)
+        w.writeframes(b"\x00\x10" * 4800)        # 48k 下 0.1s
+    io = _FakeAudioIO()
+    logs = []
+    player = AudioIOWavPlayer(io, logger=logs.append)
+    assert player.play_file_blocking(str(path)) is True
+    assert io.starts == 1
+    total = sum(n for n, _ in io.speaker.puts)
+    assert total == 2400 * 2                     # 24k 下同样 0.1s
+    assert all(rate == 24000 for _, rate in io.speaker.puts)
+    assert logs == []
+
+
+def test_audio_io_wav_player_logs_failure(tmp_path):
+    from app.runtime.audio_device import AudioIOWavPlayer
+
+    logs = []
+    player = AudioIOWavPlayer(_FakeAudioIO(), logger=logs.append)
+    assert player.play_file_blocking(str(tmp_path / "missing.wav")) is False
+    assert any("播放 WAV 失败" in s for s in logs)
+
+
+# --------------------------------------------------------------------------
 # 兜底话术与点击音
 # --------------------------------------------------------------------------
 def test_signature_recommendation_does_not_claim_ingredients():
@@ -354,14 +409,12 @@ def test_signature_recommendation_does_not_claim_ingredients():
 
 
 # --------------------------------------------------------------------------
-# 兜底：模型忘发标记时从它自己的话里认出“想做 X”
+# 模型没发标记时：不猜（从模型自己的话里猜菜名，真机踩过大坑）
 # --------------------------------------------------------------------------
-def test_guess_dish_only_for_unknown_dish_in_idle():
+def test_no_marker_means_no_intent():
     from app.dialogue.voice_loop import VoiceLoop
-    from app.domain.recipes import load_library
 
-    lib = load_library("data/recipes")
-    known = lib.all()[0].name
+    posted = []
 
     class FakeFSM:
         class state:
@@ -371,31 +424,183 @@ def test_guess_dish_only_for_unknown_dish_in_idle():
         fsm = FakeFSM()
 
         def post(self, ev):
-            pass
+            posted.append(ev)
 
-    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=lib)
-    # 库里有鱼香肉丝 → 不该联网；用库里没有的菜验证兜底识别
-    assert v._guess_dish("好，咱们来做松鼠鳜鱼") == "松鼠鳜鱼"
-    assert v._guess_dish("先做备料吧") is None          # 不是菜名
-    assert v._guess_dish("可以做%s" % known) is None     # 库里的菜不联网
-    assert v._guess_dish("好，咱们来做松鼠鳜鱼") is None  # 同一句不重复触发
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
+    assert v._flush_text("因为做了三十年灶台活儿，最懂一日三餐的滋味。") == 0
+    assert v._flush_text("家里有什么食材？想做番茄炒蛋还是青椒肉丝？") == 0
+    assert posted == []
 
 
-def test_guess_dish_ignored_while_cooking():
+def test_marker_with_space_is_recognised():
+    """真机原样：模型写成 <<CMD:find recipe:佛跳墙>>，必须能认出来。"""
     from app.dialogue.voice_loop import VoiceLoop
+
+    posted = []
 
     class FakeFSM:
         class state:
-            value = "COOKING"
+            value = "RECOMMEND"
 
     class Eng:
         fsm = FakeFSM()
 
         def post(self, ev):
+            posted.append(ev)
+
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
+    assert v._flush_text("这个我没做过，我上网给你找做法。<<CMD:find recipe:佛跳墙>>") == 1
+    assert posted[0].intent.value == "NEW_DISH"
+    assert posted[0].args["name"] == "佛跳墙"
+
+
+def test_drop_backlog_empties_queue_and_counts():
+    import asyncio
+
+    from app.dialogue.voice_loop import drop_backlog
+
+    async def run():
+        q = asyncio.Queue(maxsize=64)
+        for i in range(5):
+            q.put_nowait(b"\x00" * 32000)
+        assert drop_backlog(q) == 5
+        assert q.empty()
+        assert drop_backlog(q) == 0
+    asyncio.run(run())
+
+
+def test_sender_paces_frames_instead_of_bursting():
+    """真机（input_rate_exceeded）：连上后一口气把攒下的音频全发出去，被服务端断开。"""
+    import asyncio
+    import time
+
+    from app.dialogue.voice_loop import VoiceLoop
+
+    class Eng:
+        class fsm:
+            class state:
+                value = "IDLE"
+
+        def post(self, ev):
+            pass
+
+    class FakeClient:
+        def __init__(self):
+            self.times = []
+
+        async def send_frame(self, frame):
+            self.times.append(time.monotonic())
+
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
+    v.MIN_SEND_INTERVAL = 0.2
+    v.SILENT_RATIO = 0.5            # 本用例只测节奏，不触发丢帧
+
+    async def run():
+        q = asyncio.Queue(maxsize=64)
+        for _ in range(4):
+            q.put_nowait((b"\x01\x00" * 16000, time.monotonic(), 100.0))   # 有声帧，不会被当成静音丢掉
+        client = FakeClient()
+        task = asyncio.ensure_future(v._sender(client, q))
+        deadline = time.monotonic() + 5
+        while len(client.times) < 4 and not task.done() and time.monotonic() < deadline:
+            await asyncio.sleep(0.01)
+        task.cancel()
+        return client.times
+
+    times = asyncio.run(run())
+    assert len(times) == 4
+    gaps = [b - a for a, b in zip(times, times[1:])]
+    assert min(gaps) >= 0.12           # 间隔被拉开，不再是一次性发完（留出系统计时误差）
+    assert max(gaps) < 1.0
+
+
+def test_send_interval_leaves_margin_below_server_limit():
+    """板上实验：贴着 1.0 秒发也会被服务端按 input_rate_exceeded 断开，必须留余量。"""
+    from app.dialogue.voice_loop import VoiceLoop
+
+    assert VoiceLoop.MIN_SEND_INTERVAL > 1.0
+
+
+def test_speaking_flag_tracks_loud_frames():
+    """主循环靠它决定要不要碰摄像头：有人说话时不拍（开关摄像头会卡断麦克风采集）。"""
+    import asyncio
+    import time
+
+    from app.dialogue.voice_loop import VoiceLoop
+
+    class Eng:
+        class fsm:
+            class state:
+                value = "IDLE"
+
+        def post(self, ev):
+            pass
+
+    class FakeClient:
+        async def send_frame(self, frame):
             pass
 
     v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
-    assert v._guess_dish("来做鱼香肉丝") is None
+    v.MIN_SEND_INTERVAL = 0.01
+    v.SILENT_RATIO = 0.5            # 不触发丢帧，只看「说话」标记
+
+    async def run():
+        q = asyncio.Queue(maxsize=64)
+        for rms in (100.0, 110.0, 100.0, 900.0):     # 三帧底噪 + 一帧人声
+            q.put_nowait((b"\x01\x00" * 16000, time.monotonic(), rms))
+        task = asyncio.ensure_future(v._sender(FakeClient(), q))
+        deadline = time.monotonic() + 3
+        while not v.speaking and time.monotonic() < deadline:
+            await asyncio.sleep(0.01)
+        task.cancel()                                  # 说话标记一旦出现就停，其余帧不必发完
+    asyncio.run(run())
+    assert v.speaking is True
+    v.voice_active_until = 0.0
+    assert v.speaking is False
+
+
+def _frame(rms, tag=b"a"):
+    return (tag * 32000, 0.0, rms)
+
+
+def test_trim_backlog_drops_silent_frames_first_and_keeps_order():
+    from app.dialogue.voice_loop import trim_backlog
+
+    floor = 100.0
+    frames = [_frame(500, b"1"), _frame(20, b"2"), _frame(800, b"3"), _frame(30, b"4")]
+    kept, quiet, forced = trim_backlog(frames[0], frames[1:], floor,
+                                       silent_ratio=2.5, max_backlog=8)
+    assert [f[0][:1] for f in kept] == [b"1", b"3"]   # 有声帧按先后顺序保留
+    assert (quiet, forced) == (2, 0)
+
+
+def test_trim_backlog_forces_dropping_loudest_backlog_kept():
+    from app.dialogue.voice_loop import trim_backlog
+
+    frames = [_frame(100 + i) for i in range(10)]      # 全是说话声，底噪 20（限值 50）
+    kept, quiet, forced = trim_backlog(frames[0], frames[1:], 20.0,
+                                       silent_ratio=2.5, max_backlog=8)
+    assert len(kept) == 7                              # 最多落后 max_backlog - 1 帧
+    assert quiet == 0 and forced == 3
+    assert min(f[2] for f in kept) >= 103               # 丢的是音量最小的几帧
+
+
+def test_trim_backlog_keeps_everything_when_not_behind():
+    from app.dialogue.voice_loop import trim_backlog
+
+    kept, quiet, forced = trim_backlog(_frame(20), [], 100.0, silent_ratio=2.5, max_backlog=8)
+    assert len(kept) == 1 and (quiet, forced) == (0, 0)
+
+
+def test_frame_rms_digital_silence_is_zero_and_louder_is_bigger():
+    from array import array
+
+    from app.dialogue.voice_loop import frame_rms
+
+    assert frame_rms(b"\x00" * 32000) == 0.0
+    assert frame_rms(array("h", [3000, -3000] * 8000).tobytes()) > \
+        frame_rms(array("h", [300, -300] * 8000).tobytes())
+    assert frame_rms(b"") == 0.0
 
 
 def test_make_click_wav_creates_playable_file(tmp_path):

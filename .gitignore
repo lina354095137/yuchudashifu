@@ -6,3 +6,5 @@ __pycache__/
 run/
 out/
 *.log
+data/fonts/
+data/voice/

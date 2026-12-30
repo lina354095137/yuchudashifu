@@ -6,7 +6,7 @@
 from app.domain.fsm import CookingFSM
 from app.domain.models import Ingredient, Recipe, RecipeStep
 from app.domain.recipes import RecipeLibrary
-from app.events import Intent, RecommendReady, UserIntent, VisionReady
+from app.events import Intent, NetChanged, RecommendReady, UserIntent, VisionReady
 from app.runtime.engine import Engine
 from app.runtime.timers import TimerService
 
@@ -58,12 +58,12 @@ def make_recipe(duration=120):
         safety_note="")
 
 
-def build(session_path=None, clock=None):
+def build(session_path=None, clock=None, disclaimer_acked=True):
     lib = RecipeLibrary([make_recipe()])
     screen, speech = FakeScreen(), FakeSpeech()
     clock = clock or FakeClock()
     timers = TimerService(clock=clock)
-    fsm = CookingFSM(online=True)
+    fsm = CookingFSM(online=True, disclaimer_acked=disclaimer_acked)
     sourced, visions, cameras = [], [], []
     engine = Engine(
         fsm, library=lib, screen=screen, speech=speech, timers=timers,
@@ -76,7 +76,8 @@ def build(session_path=None, clock=None):
 
 
 def pick_first(engine, lib):
-    """走到做菜：给出推荐 → 选第 1 道。"""
+    """走到做菜：进荐菜 → 给出推荐 → 选第 1 道。"""
+    engine.intent(UserIntent(Intent.START_RECOMMEND, origin="text"))
     rec = lib.recommend(["土豆"], limit=1)
     engine.send(RecommendReady(ingredients=("土豆",), recommendations=tuple(rec)))
     engine.intent(UserIntent(Intent.SELECT_DISH, {"index": 1}, origin="text"))
@@ -95,6 +96,79 @@ def test_start_renders_idle_page():
 def test_start_returns_false_without_session_file(tmp_path):
     engine, _s, _sp, _t, _cb, _lib = build(session_path=str(tmp_path / "none.json"))
     assert engine.start() is False
+
+
+# --------------------------------------------------------------------------
+# A2 首次开机免责
+# --------------------------------------------------------------------------
+def test_first_boot_shows_disclaimer_instead_of_idle():
+    engine, screen, _speech, _timers, _cb, _lib = build(disclaimer_acked=False)
+    assert engine.start() is False
+    assert engine.page == "disclaimer"
+    assert screen.calls[0][0] == "disclaimer"
+    assert engine.fsm.state.value == "IDLE"
+    assert engine.fsm.disclaimer_pending is True
+
+
+def test_disclaimer_blocks_other_intents_until_ack():
+    engine, _screen, speech, _timers, _cb, _lib = build(disclaimer_acked=False)
+    engine.start()
+    engine.intent(UserIntent(Intent.START_RECOMMEND, origin="text"))
+    assert engine.page == "disclaimer"
+    assert engine.fsm.state.value == "IDLE"          # 确认前不进荐菜
+    assert any("知道了" in s for s in speech.said)    # 给出提示
+    engine.intent(UserIntent(Intent.ACK_DISCLAIMER, origin="touch"))
+    assert engine.fsm.disclaimer_pending is False
+    assert engine.page == "idle"
+
+
+def test_disclaimer_ack_from_voice_async_queue_also_leaves_page():
+    engine, _screen, _speech, _timers, _cb, _lib = build(disclaimer_acked=False)
+    engine.start()
+    engine.post(UserIntent(Intent.ACK_DISCLAIMER, origin="voice"))
+    engine.tick()
+    assert engine.fsm.disclaimer_pending is False
+    assert engine.page == "idle"
+
+
+def test_disclaimer_ack_persists_across_restart(tmp_path):
+    path = str(tmp_path / "session.json")
+    engine, _screen, _speech, _timers, _cb, _lib = build(
+        session_path=path, disclaimer_acked=False)
+    engine.start()
+    engine.intent(UserIntent(Intent.ACK_DISCLAIMER, origin="touch"))
+    assert engine.fsm.disclaimer_pending is False
+
+    # 新进程（设备仍按未确认构造）：会话里已记下确认，直接进待机
+    engine2, screen2, _sp2, _t2, _cb2, _lib2 = build(
+        session_path=path, disclaimer_acked=False)
+    engine2.start()
+    assert engine2.fsm.disclaimer_pending is False
+    assert engine2.page == "idle"
+    assert screen2.calls[-1][0] == "idle"
+
+
+def test_disclaimer_ack_returns_to_restored_cooking_page(tmp_path):
+    path = str(tmp_path / "session.json")
+    engine, _screen, _speech, _timers, _cb, lib = build(session_path=path)
+    engine.start()
+    pick_first(engine, lib)
+    engine.intent(UserIntent(Intent.PREP_DONE, origin="text"))   # 落盘 COOKING
+    assert engine.persist()
+    import json
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    data["fsm"].pop("disclaimer_acked", None)        # 模拟升级前的旧会话
+    with open(path, "w", encoding="utf-8") as fh:
+        json.dump(data, fh)
+
+    # 旧会话没有 disclaimer_acked 字段：设备端构造未确认 → 先过免责页，确认后回做菜页
+    engine2, _s2, _sp2, _t2, _cb2, lib2 = build(
+        session_path=path, disclaimer_acked=False)
+    assert engine2.start() is True
+    assert engine2.page == "disclaimer"
+    engine2.intent(UserIntent(Intent.ACK_DISCLAIMER, origin="touch"))
+    assert engine2.page == "cooking"
 
 
 # --------------------------------------------------------------------------
@@ -200,6 +274,38 @@ def test_camera_effects_toggle_flag_and_call_adapter():
     engine.intent(UserIntent(Intent.CAMERA_ON, origin="text"))
     assert engine.camera_off is False
     assert cameras[-1][0] is True
+
+
+def test_camera_on_leaves_the_camera_off_page():
+    """真机（12/29）：关摄像头后停在「摄像头已关」页，再说开摄像头屏幕也不变，
+    用户以为没打开。开摄像头后要回到当前状态对应的页面。"""
+    engine, screen, _speech, _timers, _cb, _lib = build()
+    engine.start()
+    engine.intent(UserIntent(Intent.CAMERA_OFF, origin="text"))
+    assert engine.page == "camera_off"
+    engine.intent(UserIntent(Intent.CAMERA_ON, origin="text"))
+    assert engine.page == "idle"
+    assert screen.calls[-1][2]["camera_off"] is False
+
+
+def test_network_recovery_page_then_continue_returns_to_cooking():
+    """A6：断网→恢复不自动切任务，屏幕停在「网好了」，点继续才回做菜页。"""
+    engine, screen, _speech, _timers, _cb, lib = build()
+    engine.start()
+    pick_first(engine, lib)
+    engine.intent(UserIntent(Intent.PREP_DONE, origin="text"))
+    engine.intent(UserIntent(Intent.NEXT, origin="text"))
+    step_before = engine.fsm.step_index
+    engine.send(NetChanged(online=False))
+    assert engine.page == "offline"
+    engine.send(NetChanged(online=True))
+    assert engine.page == "online"
+    assert engine.fsm.step_index == step_before
+    assert engine.fsm.state.value == "COOKING"
+    engine.intent(UserIntent(Intent.RESUME, origin="touch"))
+    assert engine.page == "cooking"
+    assert engine.fsm.step_index == step_before
+    assert screen.calls[-1][0] == "cooking"
 
 
 # --------------------------------------------------------------------------

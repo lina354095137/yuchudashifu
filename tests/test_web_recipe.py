@@ -44,6 +44,7 @@ from app.services.web_recipe import (
     WebRecipeService,
     fetch_draft_event,
     local_fallbacks,
+    relevant_results,
 )
 
 
@@ -238,6 +239,53 @@ def test_parse_bocha_rejects_non_list_value():
         parse_bocha_response({"code": 200, "data": {"webPages": {"value": "bad"}}})
 
 
+class _FakeResp:
+    def __init__(self, body: bytes) -> None:
+        self._body = body
+
+    def read(self) -> bytes:
+        return self._body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+
+def test_real_search_passes_ssl_context(monkeypatch):
+    """板端回归：systemd 里系统 CA 不可用，HTTPS 必须显式带 certifi 上下文。"""
+    import urllib.request
+
+    seen = {}
+
+    def fake_urlopen(req, timeout=None, context=None):
+        seen["context"] = context
+        return _FakeResp(b'{"code":200,"data":{"webPages":{"value":[]}}}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    from app.services.search_providers import _default_request_json
+    _default_request_json("https://api.bocha.cn/v1/web-search", {"query": "x"},
+                          {"Authorization": "Bearer k"}, 5)
+    assert seen["context"] is not None
+
+
+def test_real_text_llm_passes_ssl_context(monkeypatch):
+    import urllib.request
+
+    seen = {}
+
+    def fake_urlopen(req, timeout=None, context=None):
+        seen["context"] = context
+        return _FakeResp(b'{"choices":[{"message":{"content":"{}"}}]}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", fake_urlopen)
+    from app.services.text_llm import _default_post_json
+    _default_post_json("https://api.modelbest.cn/v1/chat/completions",
+                       {"messages": []}, {"Authorization": "Bearer k"}, 5)
+    assert seen["context"] is not None
+
+
 def test_make_search_provider_switches_by_config():
     assert isinstance(make_search_provider(load_config(env={})), MockSearchProvider)
     assert isinstance(
@@ -367,7 +415,7 @@ def test_draft_recipe_id_is_deterministic():
 
 def test_draft_short_key_points_are_truncated():
     long_step = {"idx": 1, "instruction": "把锅烧到冒青烟再下油然后把肉丝倒进去快速划散"},
-    svc = WebRecipeService(_FixedProvider([SearchResult("t", "https://a/1", content="正文")]),
+    svc = WebRecipeService(_FixedProvider([SearchResult("青椒肉丝的做法", "https://a/1", content="正文")]),
                            _FixedLLM(_good_payload(steps=list(long_step) + [
                                {"idx": 2, "instruction": "盛出备用。"}])))
     draft = svc.draft("青椒肉丝")
@@ -401,7 +449,7 @@ def test_draft_search_failure():
 
 
 def test_draft_llm_failure():
-    svc = WebRecipeService(_FixedProvider([SearchResult("t", "https://a/1", content="1. 甲\n2. 乙")]),
+    svc = WebRecipeService(_FixedProvider([SearchResult("青椒肉丝的做法", "https://a/1", content="1. 甲\n2. 乙")]),
                            _BoomLLM())
     with pytest.raises(WebRecipeError) as e:
         svc.draft("青椒肉丝")
@@ -409,7 +457,7 @@ def test_draft_llm_failure():
 
 
 def test_draft_empty_steps_is_extraction_failure_not_fabrication():
-    svc = WebRecipeService(_FixedProvider([SearchResult("t", "https://a/1", content="正文")]),
+    svc = WebRecipeService(_FixedProvider([SearchResult("青椒肉丝的做法", "https://a/1", content="正文")]),
                            _FixedLLM({"name": "青椒肉丝", "ingredients": [{"name": "肉"}],
                                       "steps": []}))
     with pytest.raises(WebRecipeError) as e:
@@ -420,7 +468,7 @@ def test_draft_empty_steps_is_extraction_failure_not_fabrication():
 
 def test_draft_schema_violation_is_extraction_failure():
     bad = _good_payload(steps=[{"idx": 1, "instruction": "甲"}, {"idx": 3, "instruction": "乙"}])
-    svc = WebRecipeService(_FixedProvider([SearchResult("t", "https://a/1", content="正文")]),
+    svc = WebRecipeService(_FixedProvider([SearchResult("青椒肉丝的做法", "https://a/1", content="正文")]),
                            _FixedLLM(bad))
     with pytest.raises(WebRecipeError) as e:
         svc.draft("青椒肉丝")
@@ -433,7 +481,7 @@ def test_draft_ignores_model_reported_source_url():
     payload["source_url"] = "https://model-made-up.example/x"
     payload["tested"] = True
     svc = WebRecipeService(
-        _FixedProvider([SearchResult("t", "https://real-site/1", content="正文")]),
+        _FixedProvider([SearchResult("青椒肉丝的做法", "https://real-site/1", content="正文")]),
         _FixedLLM(payload))
     draft = svc.draft("青椒肉丝")
     assert draft.recipe.source_url == "https://real-site/1"
@@ -442,15 +490,15 @@ def test_draft_ignores_model_reported_source_url():
 
 def test_draft_uses_only_pages_with_text():
     svc = WebRecipeService(
-        _FixedProvider([SearchResult("空页", "https://empty/1"),
-                        SearchResult("有正文", "https://full/2", content="1. 甲\n2. 乙")]),
+        _FixedProvider([SearchResult("青椒肉丝（空页）", "https://empty/1"),
+                        SearchResult("青椒肉丝（有正文）", "https://full/2", content="1. 甲\n2. 乙")]),
         _FixedLLM(_good_payload()))
     draft = svc.draft("青椒肉丝")
     assert draft.sources == ("https://full/2",)
 
 
 def test_draft_all_empty_pages_is_no_result():
-    svc = WebRecipeService(_FixedProvider([SearchResult("空页", "https://empty/1")]),
+    svc = WebRecipeService(_FixedProvider([SearchResult("青椒肉丝（空页）", "https://empty/1")]),
                            _FixedLLM(_good_payload()))
     with pytest.raises(WebRecipeError) as e:
         svc.draft("青椒肉丝")
@@ -458,7 +506,37 @@ def test_draft_all_empty_pages_is_no_result():
 
 
 # --------------------------------------------------------------------------
-# 本地保底
+# 找到的网页必须和菜名对得上（真机：搜「哪个」也「成功」，确认页菜名是「脚」）
+# --------------------------------------------------------------------------
+def test_draft_irrelevant_pages_are_not_reported_as_found():
+    svc = WebRecipeService(
+        _FixedProvider([SearchResult("脚的保养方法大全", "https://x/1", content="1. 甲\n2. 乙")]),
+        _FixedLLM(_good_payload()))
+    with pytest.raises(WebRecipeError) as e:
+        svc.draft("哪个")
+    assert e.value.code == "no_result"
+    assert "没搜到" in str(e.value)
+
+
+def test_draft_drops_irrelevant_pages_but_keeps_relevant_ones():
+    svc = WebRecipeService(
+        _FixedProvider([SearchResult(" unrelated page ", "https://x/1", content="1. 甲\n2. 乙"),
+                        SearchResult("佛跳墙的家常做法", "https://y/2", content="1. 甲\n2. 乙")]),
+        _FixedLLM(_good_payload()))
+    draft = svc.draft("我想做佛跳墙的做法")
+    assert draft.sources == ("https://y/2",)
+    assert draft.recipe.source_url == "https://y/2"
+
+
+def test_draft_relevance_accepts_synonym_naming():
+    svc = WebRecipeService(
+        _FixedProvider([SearchResult("番茄炒蛋的做法", "https://y/2", content="1. 甲\n2. 乙")]),
+        _FixedLLM(_good_payload()))
+    assert svc.draft("西红柿炒蛋").sources == ("https://y/2",)
+
+
+def test_relevant_results_requires_at_least_two_chars():
+    assert relevant_results([SearchResult("脚的做法", "u")], "脚") == []
 # --------------------------------------------------------------------------
 def test_local_fallbacks_prefer_exact_name():
     lib = _library()
@@ -553,12 +631,29 @@ def test_f7_failure_falls_back_to_local_recommendations():
     ev = fetch_draft_event(svc, "红烧肉", _library())
     effs = fsm.handle(ev)
     assert fsm.state == State.RECOMMEND
-    assert any(e.kind == "show" and e.page == "recommend" for e in effs)
+    # C3：先如实告知检索失败；「回去荐菜」才回到本地保底菜
+    assert any(e.kind == "show" and e.page == "sourcing_failed" for e in effs)
     assert any(Scripts.WEB_FAILED in e.text for e in effs if e.kind == "speak")
+    effs = fsm.handle(UserIntent(Intent.CANCEL))
+    assert any(e.kind == "show" and e.page == "recommend" for e in effs)
     # 保底推荐可被选中，且选中后是本地菜
     effs = fsm.handle(UserIntent(Intent.SELECT_DISH, {"index": 1}))
     assert fsm.state == State.PREP
     assert fsm.recipe.source == "local"
+
+
+def test_sourcing_cancel_returns_to_recommend_and_drops_late_draft():
+    """C1：检索中取消回荐菜，不结束会话；迟到的草稿不得再进确认。"""
+    fsm = _fsm()
+    fsm.handle(UserIntent(Intent.NEW_DISH, {"name": "佛跳墙"}))
+    assert fsm.state == State.SOURCING
+    effs = fsm.handle(UserIntent(Intent.CANCEL))
+    assert fsm.state == State.RECOMMEND
+    assert any(e.kind == "show" and e.page == "recommend" for e in effs)
+    svc, _ = _mock_service()
+    late = fetch_draft_event(svc, "青椒肉丝", _library())
+    assert fsm.handle(late) == []
+    assert fsm.state == State.RECOMMEND
 
 
 def test_f7_offline_blocked_before_sourcing():
@@ -567,6 +662,9 @@ def test_f7_offline_blocked_before_sourcing():
     assert fsm.state == State.IDLE
     assert not any(e.kind == "start_sourcing" for e in effs)
     assert any(Scripts.WEB_OFFLINE in e.text for e in effs if e.kind == "speak")
+    show_eff = [e for e in effs if e.kind == "show"][-1]
+    assert show_eff.page == "offline_dish"      # C4 断网不可用页
+    assert show_eff.data.get("name") == "青椒肉丝"
 
 
 def test_f7_draft_arriving_after_net_loss_is_dropped():

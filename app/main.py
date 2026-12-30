@@ -140,11 +140,15 @@ def make_vision_hooks(cfg: AppConfig, library: RecipeLibrary, engine_holder: dic
                     logger_fn("食材识别失败：%s" % e)
         if not names:
             names = _dev_ingredients()
-        recs = tuple(library.recommend(names, limit=3)) if names else ()
+        if not names:
+            # B5 看不清：如实回空，交给状态机提示调整机位/光线后重看（不假装看见）
+            logger_fn("没看清菜/没识别到食材：提示调整后重看")
+            engine.post(RecommendReady(ingredients=(), recommendations=()))
+            return
+        recs = tuple(library.recommend(names, limit=3))
         if not recs:
-            # 看不清菜/本地没匹配：给招牌菜兜底，**不假装看见了食材**
-            recs = tuple(library.signature(3))
-            logger_fn("没有可匹配的本地菜，改用招牌菜兜底（不假装识别到食材）")
+            # B4 无匹配：如实说做不了，不拿招牌菜冒充
+            logger_fn("看见的食材没有匹配菜：如实告知并给两条出路")
         engine.post(RecommendReady(ingredients=names, recommendations=recs))
 
     def vision_job(task: str, payload: dict) -> None:
@@ -153,11 +157,17 @@ def make_vision_hooks(cfg: AppConfig, library: RecipeLibrary, engine_holder: dic
             return
         jpeg = camera.capture_jpeg()
         if not jpeg:
+            logger_fn("看火失败：没抓到画面")
             engine.post(VisionReady(kind=task, visible=False, advice="", confidence="low"))
             return
         engine.set_preview(jpeg)
         try:
             finding = inspect_wok(vlm, jpeg, symptom=str(payload.get("symptom") or ""))
+            # 视觉结果必须落日志：否则只看得到「设备说火开着」，查不出是视觉模型判的还是
+            # 实时模型自己瞎猜的（真机 12/29）
+            logger_fn("看火结果：visible=%s confidence=%s findings=%s advice=%s%s" % (
+                finding.visible, finding.confidence, "｜".join(finding.findings),
+                finding.advice, ("（%s）" % finding.note) if finding.note else ""))
             engine.post(VisionReady(**finding.to_vision_kwargs(task)))
         except Exception as e:
             logger_fn("看火失败：%s" % e)
@@ -168,6 +178,21 @@ def make_vision_hooks(cfg: AppConfig, library: RecipeLibrary, engine_holder: dic
             return
         if reason == "recommend":
             threading.Thread(target=recommend_job, name="yq-vision-rec", daemon=True).start()
+        elif reason == "user":
+            # 真机 12/29：用户说「开摄像头」/开镜头时这里什么都不做，屏幕也不变，
+            # 用户以为摄像头没打开。改成立刻抓一帧贴上屏（仍是召唤式单帧，不常开）。
+            def snap() -> None:
+                engine = engine_holder.get("engine")
+                if engine is None or camera is None:
+                    logger_fn("摄像头打开失败：未配置摄像头")
+                    return
+                jpeg = camera.capture_jpeg()
+                if jpeg:
+                    engine.set_preview(jpeg)
+                    logger_fn("摄像头已打开（用户指令，抓了一帧）")
+                else:
+                    logger_fn("摄像头打开失败：没抓到画面")
+            threading.Thread(target=snap, name="yq-camera-user", daemon=True).start()
 
     def on_vision(task: str, payload: dict) -> None:
         threading.Thread(target=vision_job, args=(task, dict(payload or {})),
@@ -177,15 +202,20 @@ def make_vision_hooks(cfg: AppConfig, library: RecipeLibrary, engine_holder: dic
 
 
 def build_engine(cfg: AppConfig, library: RecipeLibrary, screen, speech, timers,
-                 camera=None) -> Engine:
-    fsm = CookingFSM(online=not cfg.offline)
+                 camera=None, battery=None, with_vision: bool = True) -> Engine:
+    fsm = CookingFSM(online=not cfg.offline, library=library, disclaimer_acked=False)
     holder: dict = {}
-    on_camera, on_vision = make_vision_hooks(cfg, library, holder, camera)
+    if with_vision:
+        on_camera, on_vision = make_vision_hooks(cfg, library, holder, camera)
+    else:
+        # 无人值守自检不需要真实视觉线程：避免异步 RecommendReady 自检结果互相覆盖
+        on_camera = on_vision = None
     engine = Engine(
         fsm, library=library, screen=screen, speech=speech, timers=timers,
         session_path=cfg.session_path,
         sourcing=make_sourcing_service(cfg, library, holder),
         vision=on_vision, camera=on_camera,
+        battery=battery,
         logger=_log)
     holder["engine"] = engine
     return engine
@@ -235,19 +265,52 @@ def run_device(cfg: AppConfig) -> int:
              "可用 YQ_FONT_PATH 指定 /maixapp/share/font/SourceHanSansCN-Regular.otf" % font_path)
     else:
         _log("字体：%s" % font_path)
-    speaker = StreamSpeaker(logger=_log)
+    audio_io = None
+    speaker = None
+    if cfg.api_key:
+        # 真机（12/29）：实时会话的官方 AudioIO 用 aplay 长期独占 plughw:0,1；
+        # 本地 TTS 另起 aplay 会 Device or resource busy（stderr 被吞），播报完全没声。
+        # 所以共用同一个官方 Speaker（同一条 aplay，还进 AEC 远端参考）。
+        try:
+            from .dialogue.voice_loop import load_audio_io
+            from .runtime.audio_device import AudioIOWavPlayer
+            audio_io = load_audio_io()
+            speaker = AudioIOWavPlayer(audio_io, logger=_log)
+            _log("本地播报复用官方 AudioIO 扬声器")
+        except Exception as e:
+            _log("官方 AudioIO 不可用（%s），本地播报改用独立 aplay" % e)
+            audio_io = None
+    if speaker is None:
+        speaker = StreamSpeaker(logger=_log)
     tts_queue = None
     if cfg.api_key:
         # 状态机自己的话（步骤/到点/提醒）由本地 VoxCPM2 合成出声，不依赖模型
         from .dialogue.tts import TtsQueue, VoxCPM2TTS
-        tts_queue = TtsQueue(VoxCPM2TTS(cfg.api_key), speaker,
+        tts = VoxCPM2TTS(cfg.api_key)
+        if tts.voice_tag:
+            _log("本地播报使用固定参考音色（指纹 %s）" % tts.voice_tag)
+        else:
+            _log("警告：未找到参考音色文件，本地播报音色会每句随机变化")
+        tts_queue = TtsQueue(tts, speaker,
                              cache_dir=Path(cfg.session_path).parent / "wav" / "tts",
                              logger=_log)
     speech = make_device_speech(speaker, cache_dir=Path(cfg.session_path).parent / "wav",
                                 tts_queue=tts_queue)
     timers = TimerService()
     camera = CameraSource(logger=_log)
-    engine = build_engine(cfg, library, screen, speech, timers, camera=camera)
+
+    def read_battery():
+        """读板载电量（MaixCAM2 实测有 cw2015-battery）；读不到返回 None，不编数字。"""
+        for path in ("/sys/class/power_supply/cw2015-battery/capacity",):
+            try:
+                with open(path, "r") as fh:
+                    return int(fh.read().strip())
+            except Exception:
+                continue
+        return None
+
+    engine = build_engine(cfg, library, screen, speech, timers, camera=camera,
+                          battery=read_battery)
 
     resumed = engine.start()
     _log("首屏就绪，用时 %.1fs%s" % (time.monotonic() - START_TS,
@@ -262,7 +325,9 @@ def run_device(cfg: AppConfig) -> int:
     click_wav = None
     if cfg.api_key:
         from .dialogue.voice_loop import start_voice_thread
-        voice_state = start_voice_thread(engine, cfg, library, logger=_log)
+        voice_state = start_voice_thread(
+            engine, cfg, library, logger=_log, audio_io=audio_io,
+            tts_gate=getattr(speaker, "busy", None))
         _log("语音线程已启动（全双工）")
     else:
         # 触摸模式没有任何语音反馈，点一下给一声「嗒」，让用户知道点到了
@@ -274,33 +339,9 @@ def run_device(cfg: AppConfig) -> int:
         engine.show(engine.page, engine.page_data)      # 让「语音未开」角标立刻出现
         _log("语音未配置（YQ_API_KEY 缺失）：触摸模式，点击有提示音；点开后有镜头画面")
 
-    def start_live_preview():
-        """荐菜/备料页让镜头画面"动起来"：每 2 秒拍一张新帧推上屏。
-
-        用户明确要求"要动的画面"；只在需要看菜的页面拍，其它页面不碰摄像头（隐私）。
-        节奏别太快：拍一张要开关摄像头约 0.4 秒，期间麦克风采集会被卡出断口
-        （20:25 日志里每 1.2 秒一次「采集断裂 400ms」），对话质量会受影响。
-        """
-        if camera is None:
-            return None
-        stop_ev = threading.Event()
-
-        def loop() -> None:
-            while not stop_ev.is_set():
-                try:
-                    if engine.page in ("recommend", "prep") and not engine.camera_off:
-                        jpeg = camera.capture_jpeg()
-                        if jpeg:
-                            engine.set_preview(jpeg)
-                except Exception:
-                    pass
-                stop_ev.wait(2.0)
-
-        th = threading.Thread(target=loop, name="yq-preview", daemon=True)
-        th.start()
-        return stop_ev
-
-    preview_stop = start_live_preview()
+    # 新版 UI（无图版）不再显示镜头预览框：去掉荐菜页每 2 秒一帧的实时抓图，
+    # 摄像头只在识别/看火/用户开镜头时按需抓一帧，减少对麦克风采集的抢占。
+    voice_obj = None
 
     try:
         while True:
@@ -326,8 +367,6 @@ def run_device(cfg: AppConfig) -> int:
             except Exception:
                 pass
         speaker.close()
-        if preview_stop is not None:
-            preview_stop.set()
         if tts_queue is not None:
             tts_queue.close()
         screen.close()
@@ -345,7 +384,7 @@ def run_dev(cfg: AppConfig) -> int:
     speech = SpeechPlayer()
     engine = build_engine(cfg, library, screen, speech, timers, camera=None)
     engine.start()
-    _log("dev 模式：页面渲染到 %s；键盘 a=开始 n=下一步 b=上一步 d=备好 y=确认 1-3=选菜 q=退出"
+    _log("dev 模式：页面渲染到 %s；键盘 z=知道了 a=开始 n=下一步 b=上一步 d=备好 y=确认 1-3=选菜 q=退出"
          % out.resolve())
 
     keys: "queue.Queue" = queue.Queue()
@@ -411,7 +450,11 @@ def self_test(cfg: AppConfig) -> int:
         screen = Screen(out_dir)
         speech = SpeechPlayer()
     timers = TimerService()
-    engine = build_engine(cfg, library, screen, speech, timers, camera=None)
+    engine = build_engine(cfg, library, screen, speech, timers, camera=None,
+                          with_vision=False)
+    # 自检必须从干净状态走：不恢复上次会话（残留的 DONE/COOKING 会让自检失败），
+    # 也不要把自检过程写进正式 run/session.json 覆盖用户进度
+    engine.session_path = None
 
     recipe = library.all()[0]
     steps: list = []
@@ -426,6 +469,9 @@ def self_test(cfg: AppConfig) -> int:
             engine.fsm.total_steps(), engine.page))
 
     engine.start()
+    if engine.fsm.disclaimer_pending:      # 首次开机先过免责页（自检自动点「知道了」）
+        step("免责确认", UserIntent(Intent.ACK_DISCLAIMER, origin="text"))
+    step("开始荐菜", UserIntent(Intent.START_RECOMMEND, origin="text"))
     step("选菜", RecommendReady(ingredients=tuple(i.name for i in recipe.ingredients),
                                recommendations=tuple(library.recommend(
                                    [i.name for i in recipe.ingredients], limit=1))))

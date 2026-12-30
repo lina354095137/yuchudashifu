@@ -16,6 +16,7 @@ from ..events import Intent, UserIntent
 
 # dev 键盘映射（只用于本机调试；真机以触摸为主）
 KEY_INTENTS = {
+    "z": Intent.ACK_DISCLAIMER,
     " ": Intent.NEXT,
     "n": Intent.NEXT,
     "b": Intent.BACK,

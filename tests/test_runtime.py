@@ -28,6 +28,7 @@ from app.runtime.screen import (
     ALERT_SAFETY,
     ALERT_TIMER,
     H,
+    PAD_X,
     W,
     Screen,
     ScreenError,
@@ -53,6 +54,210 @@ def test_idle_page_has_primary_start():
     m = layout(build_page("idle"))
     assert m.page == "idle"
     assert Intent.START_RECOMMEND in m.button_intents()
+
+
+def test_disclaimer_page_has_points_and_primary_ack():
+    m = layout(build_page("disclaimer"))
+    assert m.page == "disclaimer"
+    assert m.section == "首次开机"
+    assert len(m.points) == 4
+    acks = [b for b in m.buttons if b.intent == Intent.ACK_DISCLAIMER]
+    assert acks and acks[0].primary and "知道了" in acks[0].label
+    x, y, w, h = acks[0].rect
+    assert w >= W - 60 and h >= 60 and y + h <= H     # 全宽主按钮，湿手可点
+
+
+def test_recommend_recognizing_page_has_attempt_seen_and_cancel():
+    """B1 识别中：镜头只在此时开 + 第几次/已看到 + 说取消可退出。"""
+    m = layout(build_page("recommend", {"items": [], "ingredients": ["鸡蛋", "番茄"],
+                                       "attempt": 1}))
+    assert m.section == "荐菜"
+    assert m.headline == "正在看你摆的菜"
+    assert "识别完就关" in m.subtitle
+    assert "第 1 次识别中" in m.notice
+    assert "已经看到：鸡蛋、番茄" in m.notice_sub
+    assert "取消" in m.hint
+    btns = [b for b in m.buttons if b.style == "ghost"]
+    assert btns and btns[0].label == "取消" and btns[0].intent == Intent.CANCEL
+    x, y, w, h = btns[0].rect
+    assert w == 280 and h >= 60 and y + h <= H
+
+
+def test_recommend_none_page_gives_two_real_ways_out():
+    """B4 无匹配：如实说做不了，换做法/再摆点菜两条出路，不出现前进按钮。"""
+    m = layout(build_page("recommend_none", {"ingredients": ["榴莲"]}))
+    assert m.page == "recommend_none"
+    assert m.section == "荐菜"
+    assert m.headline == "这几样做不了"
+    assert "没有只用这几样" in m.subtitle
+    labels = [c.get("label") for c in m.cards]
+    assert labels == ["换个做法", "再摆点菜"]
+    assert "报个菜名" in m.cards[0]["title"] and "加一两样" in m.cards[1]["title"]
+    assert "再看看" in m.hint
+    intents = m.button_intents()
+    assert Intent.START_RECOMMEND in intents and Intent.NEW_DISH in intents
+    assert Intent.NEXT not in intents
+    right = [b for b in m.buttons if b.intent == Intent.NEW_DISH][0]
+    assert right.primary and right.label == "报个菜名"
+    for b in m.buttons:
+        x, y, w, h = b.rect
+        assert x >= 0 and y >= 0 and x + w <= W and y + h <= H and h >= 60
+
+
+def test_recommend_blurry_page_gives_three_adjustments_and_retry():
+    """B5 看不清：标题 + 三步可执行调整 + 再看一次/回待机。"""
+    m = layout(build_page("recommend_blurry"))
+    assert m.page == "recommend_blurry"
+    assert m.section == "荐菜"
+    assert m.headline == "看不太清"
+    assert "光线有点暗" in m.subtitle
+    assert len(m.guides) == 3
+    assert "镜头正前方" in m.guides[0][0] and "厨房灯" in m.guides[1][0]
+    assert "再看一次" in m.guides[2][0]
+    assert "不看了" in m.hint
+    intents = m.button_intents()
+    assert Intent.STOP_WATCH in intents and Intent.START_RECOMMEND in intents
+    retry = [b for b in m.buttons if b.intent == Intent.START_RECOMMEND][0]
+    assert retry.primary and retry.label == "再看一次"
+    for b in m.buttons:
+        x, y, w, h = b.rect
+        assert x >= 0 and y >= 0 and x + w <= W and y + h <= H and h >= 60
+
+
+def test_watch_result_page_shows_advice_and_exit_button():
+    """E1 看火结果：2 / 5 步 + 摄像头开 + 火大标题 + 建议卡 + 弱提示 + 全宽「不用看了」。"""
+    m = layout(build_page("watch_result", {
+        "step": 2, "total": 5, "advice": "看起来火有点大，先把火拧小一圈，再看 10 秒。"}))
+    assert m.section == "2 / 5 步"
+    assert "摄像头 开" in m.chips
+    assert m.headline == "火有点大"
+    assert "往小拧" in m.subtitle
+    assert "火有点大" in m.notice
+    assert "只看这一眼" in m.muted_note
+    assert "回到第 2 步" in m.hint
+    btn = m.buttons[0]
+    assert btn.intent == Intent.STOP_WATCH and btn.primary and btn.label == "不用看了"
+    x, y, w, h = btn.rect
+    assert x == PAD_X and w == W - 2 * PAD_X and h >= 60 and y + h <= H
+
+
+def test_watch_result_without_keywords_falls_back_to_looked():
+    m = build_page("watch_result", {
+        "step": 2, "total": 5, "advice": "边上好像开始冒烟了，先翻一下。"})
+    assert m.headline == "看过了"
+
+
+def test_watch_blind_page_gives_position_guides_and_retry():
+    """E2 看不到锅：占位框三条调整 + 左「不用看了」/右主「再看一次」。"""
+    m = layout(build_page("watch_blind", {"step": 2, "total": 5}))
+    assert m.section == "2 / 5 步"
+    assert "摄像头 开" in m.chips
+    assert m.headline == "我看不到锅"
+    assert "先别急着调火" in m.subtitle
+    assert len(m.guides) == 3
+    assert "30–40" in m.guides[0][1]
+    assert "再看一次" in m.hint and "回第 2 步" in m.hint
+    intents = m.button_intents()
+    assert Intent.STOP_WATCH in intents and Intent.WATCH_FIRE in intents
+    retry = [b for b in m.buttons if b.intent == Intent.WATCH_FIRE][0]
+    assert retry.primary and retry.label == "再看一次"
+    stop = [b for b in m.buttons if b.intent == Intent.STOP_WATCH][0]
+    assert not stop.primary and stop.label == "不用看了"
+    for b in m.buttons:
+        x, y, w, h = b.rect
+        assert x >= 0 and y >= 0 and x + w <= W and y + h <= H and h >= 60
+
+
+def test_watch_unclear_page_strips_prefix_and_hedges():
+    """E3 看不准：副标题去掉「我看不太准，」前缀 + 不结论卡片 + 再看一次。"""
+    m = layout(build_page("watch_unclear", {
+        "step": 2, "total": 5, "subtitle": "我看不太准，蒸汽挡住了锅面。"}))
+    assert m.section == "2 / 5 步"
+    assert m.headline == "我看不太准"
+    assert m.subtitle == "蒸汽挡住了锅面。"
+    assert "不下结论" in m.notice
+    assert "再看一次" in m.hint and "回第 2 步" in m.hint
+    assert Intent.WATCH_FIRE in m.button_intents() and Intent.STOP_WATCH in m.button_intents()
+    for b in m.buttons:
+        x, y, w, h = b.rect
+        assert x >= 0 and y >= 0 and x + w <= W and y + h <= H and h >= 60
+
+
+def test_sourcing_page_only_marks_stages_and_cancel():
+    """C1 检索中：只标阶段（不造假进度）+ 取消回荐菜。"""
+    m = layout(build_page("sourcing", {"name": "青椒肉丝"}))
+    assert m.section == "联网找做法"
+    assert m.headline == "青椒肉丝"
+    assert "正在网上找" in m.subtitle
+    assert "不会直接开讲" in m.notice
+    assert "取消" in m.hint
+    btns = [b for b in m.buttons if b.style == "ghost"]
+    assert btns and btns[0].label == "取消" and btns[0].intent == Intent.CANCEL
+
+
+def test_sourcing_failed_page_gives_retry_and_back():
+    """C3 检索失败：如实说抽不出步骤，换一道/回去荐菜。"""
+    m = layout(build_page("sourcing_failed"))
+    assert m.section == "联网找做法"
+    assert m.headline == "这个没找到可用做法"
+    assert "抽不出步骤" in m.subtitle and "不会现编" in m.subtitle
+    labels = [c.get("label") for c in m.cards]
+    assert labels == ["换个说法", "或者回去"]
+    intents = m.button_intents()
+    assert Intent.CANCEL in intents and Intent.NEW_DISH in intents
+    right = [b for b in m.buttons if b.intent == Intent.NEW_DISH][0]
+    assert right.primary and right.label == "再报一个菜名"
+
+
+def test_offline_dish_page_offers_only_cached_local_dishes():
+    """C4 断网不可用：不假装联网，只推已缓存本地菜，点了直接做。"""
+    m = layout(build_page("offline_dish", {"name": "青椒肉丝",
+                                          "dishes": ["番茄炒蛋", "蛋炒饭"]},
+                          offline=True))
+    assert m.section == "联网找做法"
+    assert "网络断开" in m.chips
+    assert m.headline == "这道我做不了"
+    assert "青椒肉丝" in m.subtitle and "没有缓存" in m.subtitle
+    assert "现在没网" in m.danger_banner
+    assert [c.get("name") for c in m.cards] == ["番茄炒蛋", "蛋炒饭"]
+    assert all("已缓存" in c.get("sub", "") for c in m.cards)
+    assert "回待机" in m.hint
+    right = [b for b in m.buttons if b.primary][0]
+    assert right.intent == Intent.NEW_DISH and right.args.get("name") == "番茄炒蛋"
+    assert right.label == "做番茄炒蛋"
+
+
+def test_skip_confirm_page_warns_and_never_defaults_to_skip():
+    """D6 跳过确认：后果写清 + 安全把握 + 不跳了/确定跳过（红色危险按钮）。"""
+    m = layout(build_page("skip_confirm", {
+        "step": 3, "total": 5, "next_step": 4, "text": "下肉丝，快速划散到变色"}))
+    assert m.section == "3 / 5 步"
+    assert "确定跳过" in m.headline
+    assert "第 3 步" in m.subtitle and "上一步" in m.subtitle
+    assert "安全上你自己把握" in m.banner
+    assert [c["label"] for c in m.cards] == ["跳过去", "不跳过"]
+    assert "第 4 步" in m.cards[0]["title"] and "第 3 步" in m.cards[1]["title"]
+    assert "不跳了" in m.hint
+    left = [b for b in m.buttons if b.intent == Intent.CANCEL][0]
+    right = [b for b in m.buttons if b.intent == Intent.SKIP][0]
+    assert left.style == "secondary" and right.style == "danger"
+
+
+def test_timer_alert_page_only_reminds_and_waits_for_user():
+    """D7 到点：只提醒、不推进；再等一会儿 / 这步做好了。"""
+    m = layout(build_page("timer_alert", {
+        "step": 2, "total": 5, "duration": "1 分 30 秒", "cue": "蛋液基本凝固"}))
+    assert m.section == "2 / 5 步"
+    assert m.headline == "时间到了"
+    assert "1 分 30 秒" in m.subtitle
+    assert "蛋液基本凝固" in m.notice
+    assert "不会替你判断生熟" in m.muted_note
+    assert "再等一会儿" in m.hint
+    assert m.alert == ALERT_TIMER
+    intents = m.button_intents()
+    assert Intent.RESUME in intents and Intent.NEXT in intents
+    right = [b for b in m.buttons if b.intent == Intent.NEXT][0]
+    assert right.primary and right.label == "这步做好了"
 
 
 def test_recommend_page_lists_items_with_select_buttons():
@@ -119,6 +324,42 @@ def test_offline_page_uses_notice_channel_not_red():
     assert m.alert == ALERT_NOTICE
 
 
+def test_online_recovery_page_shows_step_and_continue():
+    """A6 网络恢复：告知能力回来 + 当前步未被打断 + 继续做菜主按钮。"""
+    m = layout(build_page("online", {"stage": "COOKING", "step": 2}))
+    assert m.page == "online"
+    assert m.section == "网络"
+    assert m.headline == "网好了"
+    assert "联网找做法" in m.subtitle
+    assert "没有被打断" in m.status and "第 2 步" in m.status
+    assert "继续" in m.hint
+    btn = [b for b in m.buttons if b.primary]
+    assert btn and btn[0].intent == Intent.RESUME and btn[0].label == "继续做菜"
+    x, y, w, h = btn[0].rect
+    assert w >= W - 60 and h >= 60 and y + h <= H
+
+
+def test_error_page_shows_step_and_retry_back_buttons():
+    """A8 错误状态：不自动跳步声明 + 上一步/重试这一步；不得有前进按钮。"""
+    m = layout(build_page("error", {"reason": "菜谱数据读取失败", "step": 2}))
+    assert m.page == "error"
+    assert m.section == "出错了"
+    assert m.headline == "这一步没走通"
+    assert "菜谱数据读取失败" in m.subtitle and "第 2 步" in m.subtitle
+    assert "不会自动跳步" in m.banner
+    assert "再说一遍" in m.hint and "上一步" in m.hint
+    assert m.alert == "error"
+    intents = m.button_intents()
+    assert Intent.BACK in intents and Intent.REPEAT in intents
+    assert Intent.NEXT not in intents
+    retry = [b for b in m.buttons if b.intent == Intent.REPEAT][0]
+    assert retry.primary and retry.label == "重试这一步"
+    for b in m.buttons:
+        x, y, w, h = b.rect
+        assert x >= 0 and y >= 0 and x + w <= W and y + h <= H
+        assert h >= 60
+
+
 def test_unknown_page_falls_back_without_crashing():
     m = layout(build_page("some_future_page", {"a": 1}))
     assert m.page == "some_future_page"
@@ -144,9 +385,11 @@ def test_layout_buttons_inside_canvas_and_not_overlapping():
 
 
 def test_primary_button_is_tall_enough_for_wet_hands():
+    # 新版设计稿主按钮高 62px（与设计稿一致，设计审计阈值 ≥52px）；
+    # 湿手/油手点击成功率属实机待验证项（设计说明 §7.2）。
     m = layout(build_page("cooking", {"step": 1, "total": 2, "text": "炒。"}))
     primary = [b for b in m.buttons if b.primary]
-    assert primary and primary[0].rect[3] >= H // 6
+    assert primary and primary[0].rect[3] >= 60
 
 
 # --------------------------------------------------------------------------
@@ -169,11 +412,24 @@ def test_render_five_pages_to_png(tmp_path):
     Image = _pil()
     screen = Screen(tmp_path)
     pages = [
+        ("disclaimer", {}, {}),
         ("idle", {}, {}),
         ("recommend", {"items": [{"idx": 1, "name": "青椒肉丝", "reason": "你有青椒"}]}, {}),
+        ("recommend_none", {"ingredients": ["榴莲"]}, {}),
+        ("recommend_blurry", {}, {}),
+        ("skip_confirm", {"step": 3, "total": 5, "next_step": 4,
+                          "text": "下肉丝，快速划散到变色"}, {}),
+        ("timer_alert", {"step": 2, "total": 5, "duration": "1 分 30 秒",
+                         "cue": "蛋液基本凝固"}, {}),
+        ("sourcing", {"name": "青椒肉丝"}, {}),
+        ("sourcing_failed", {}, {}),
+        ("offline_dish", {"name": "青椒肉丝", "dishes": ["番茄炒蛋", "蛋炒饭"]},
+         {"offline": True}),
         ("cooking", {"step": 1, "total": 5, "text": "青椒切丝。"}, {"timer_sec": 60}),
         ("paused", {}, {}),
         ("done", {}, {}),
+        ("online", {"stage": "COOKING", "step": 2}, {}),
+        ("error", {"reason": "菜谱数据读取失败", "step": 2}, {}),
     ]
     for page, data, flags in pages:
         model = screen.render(page, data, **flags)
@@ -196,7 +452,7 @@ def test_render_uses_correct_channels(tmp_path):
         for y in range(0, H, 6):
             for x in range(0, W, 6):
                 counts[px[x, y]] = counts.get(px[x, y], 0) + 1
-        assert (0x35, 0x12, 0x1E) in counts       # 告警卡底（深酒红）
+        assert (0x3A, 0x2A, 0x12) in counts       # 关火提醒卡底（琥珀告警浅底）
     screen.render("offline", offline=True, save_as="offline")
     with Image.open(tmp_path / "offline.png") as img:
         px = img.convert("RGB").load()
@@ -424,6 +680,7 @@ def test_touch_select_dish_reaches_fsm():
     recs = [Recommendation(recipe=lib.all()[0], matched=("青椒",), missing=(),
                            kind="full", reason="你有青椒")]
     fsm = CookingFSM(online=True)
+    fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
     fsm.handle(RecommendReady(ingredients=("青椒",), recommendations=tuple(recs)))
     model = layout(build_page("recommend", {"items": [
         {"idx": 1, "name": "青椒肉丝", "reason": "你有青椒"}]}))

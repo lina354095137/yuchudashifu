@@ -91,10 +91,12 @@ class MockSearchProvider(SearchProvider):
 # --------------------------------------------------------------------------
 def _default_request_json(url: str, payload: dict, headers: dict, timeout: float) -> dict:
     """POST JSON 并解析响应。任何传输层问题转 SearchError（便于上层统一处理）。"""
+    from . import ssl_context
+
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
             raw = resp.read()
     except urllib.error.HTTPError as e:
         raise SearchError("检索服务返回 HTTP %s" % e.code)

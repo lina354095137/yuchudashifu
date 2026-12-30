@@ -15,6 +15,7 @@ load_library 默认跳过，绝不冒充演示菜。
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterable, Optional
@@ -29,6 +30,34 @@ PANTRY = frozenset({
     "黑胡椒", "花椒", "花椒粉", "干辣椒", "辣椒油", "豆瓣酱", "葱", "葱花",
     "姜", "姜片", "姜末", "蒜", "蒜末", "蒜片", "水",
 })
+
+
+# 同义叫法：归一时后者一律写成前者，「西红柿炒蛋」才能对上库里的「番茄炒蛋」
+DISH_SYNONYMS = (
+    ("番茄", "西红柿"), ("土豆", "马铃薯"), ("香菜", "芫荽"),
+    ("馄饨", "云吞"), ("豆腐", "豆付"), ("鸡蛋", "蛋"),
+)
+_DISH_PREFIX = re.compile(r"^(?:我们|我|家里)?(?:想|要|打算|准备|能)?(?:跟|和)?(?:你|您)?"
+                          r"(?:学|教)?(?:做|来|吃|整|尝)(?:一个|一道|一份|个|道)?")
+_DISH_SUFFIX = re.compile(r"(?:的家常做法|怎么做|如何做|的做法|做法|还是|或者|吧|呢|啊|呀|喽)+$")
+_PUNCT = re.compile(r"[\s，。！？,.!?、；;：:“”\"'‘’()（）\[\]【】<>《》]+")
+
+
+def clean_dish_name(name: str) -> str:
+    """去掉口语外壳：「我想做佛跳墙的做法」→「佛跳墙」。"""
+    s = _PUNCT.sub("", name or "")
+    while True:
+        t = _DISH_SUFFIX.sub("", _DISH_PREFIX.sub("", s))
+        if t == s:
+            return s
+        s = t
+
+
+def canonical_dish_name(name: str) -> str:
+    s = _PUNCT.sub("", name or "")
+    for canon, alias in DISH_SYNONYMS:
+        s = s.replace(alias, canon)
+    return s
 
 
 @dataclass(frozen=True)
@@ -56,6 +85,25 @@ class RecipeLibrary:
     def find_by_name(self, name: str) -> Optional[Recipe]:
         """按菜名精确命中（路由规则：本地命中直接载入，不走联网）。"""
         return self._by_name.get((name or "").strip())
+
+    def resolve(self, name: str) -> Optional[Recipe]:
+        """报菜名 → 本地菜谱（先于联网）。
+
+        顺序：清洗后精确同名 → 同义叫法归一后同名 → 一方是另一方的一部分
+        （「蛋炒饭」能命中「黄金蛋炒饭」）。拿不准就返回 None，交给联网，不硬凑。
+        """
+        key = canonical_dish_name(clean_dish_name(name))
+        if not key:
+            return None
+        candidates = [r for r in self._recipes if canonical_dish_name(r.name) == key]
+        if not candidates:
+            loose = []
+            for r in self._recipes:
+                rk = canonical_dish_name(r.name)
+                if min(len(key), len(rk)) >= 2 and (key in rk or rk in key):
+                    loose.append(r)
+            candidates = sorted(loose, key=lambda r: (len(r.name), r.recipe_id))
+        return candidates[0] if candidates else None
 
     def recommend(self, ingredients: Iterable[str], limit: int = 3) -> list:
         """按用户食材集合荐菜，最多 limit 道（PRD §4.3）。"""

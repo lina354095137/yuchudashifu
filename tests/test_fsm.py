@@ -6,6 +6,7 @@ B2 门槛：全部用例通过。用例直接对应架构 §5.2 转移表与 PRD
 """
 import json
 from pathlib import Path
+import copy
 
 import pytest
 
@@ -117,6 +118,37 @@ class TestRecommend:
         fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
         effs = fsm.handle(RecommendReady(ingredients=("榴莲",), recommendations=()))
         assert any("做不了" in t for t in texts(effs))
+        show_eff = [e for e in effs if e.kind == "show"][-1]
+        assert show_eff.page == "recommend_none"
+        assert fsm.state == State.RECOMMEND
+        # B4「再看看」：回到识别中页，重新请求镜头
+        effs = fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        assert "open_camera" in kinds(effs)
+        assert any(e.page == "recommend" for e in effs if e.kind == "show")
+
+    def test_recognition_cancel_returns_to_idle(self):
+        """B1：识别中说「取消」回待机。"""
+        fsm = CookingFSM()
+        fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        effs = fsm.handle(UserIntent(intent=Intent.CANCEL))
+        assert fsm.state == State.IDLE
+        assert any(e.kind == "show" and e.page == "idle" for e in effs)
+
+    def test_blurry_recognition_shows_actionable_page(self):
+        """B5 看不清：给三步可执行调整，不猜测食材；再看一次重拍、不看了回待机。"""
+        fsm = CookingFSM()
+        fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        effs = fsm.handle(RecommendReady(ingredients=(), recommendations=()))
+        assert any("放一点" in t or "暗" in t for t in texts(effs))
+        show_eff = [e for e in effs if e.kind == "show"][-1]
+        assert show_eff.page == "recommend_blurry"
+        assert fsm.state == State.RECOMMEND
+        effs = fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        assert "open_camera" in kinds(effs)
+        assert any(e.page == "recommend" for e in effs if e.kind == "show")
+        effs = fsm.handle(UserIntent(intent=Intent.STOP_WATCH))
+        assert fsm.state == State.IDLE
+        assert any(e.page == "idle" for e in effs if e.kind == "show")
 
     def test_select_by_voice_loads_prep(self, fixture_recipe):
         fsm = CookingFSM()
@@ -186,14 +218,27 @@ class TestCooking:
         assert fsm.step_index == 0
         assert any("已经是第一步" in t for t in texts(effs))
 
-    def test_skip_advances(self, fixture_recipe):
+    def test_skip_needs_second_confirmation(self, fixture_recipe):
+        """D6：跳过是破坏性操作，先停在确认页，再确认一次才真跳。"""
+        fsm = to_cooking(CookingFSM(), fixture_recipe)
+        effs = fsm.handle(UserIntent(intent=Intent.SKIP))
+        assert fsm.step_index == 0                    # 未确认前绝不动
+        assert any(e.kind == "show" and e.page == "skip_confirm" for e in effs)
+        effs = fsm.handle(UserIntent(intent=Intent.SKIP))
+        assert fsm.step_index == 1
+        assert any(e.kind == "show" and e.page == "cooking" for e in effs)
+
+    def test_skip_confirm_cancel_stays_on_step(self, fixture_recipe):
         fsm = to_cooking(CookingFSM(), fixture_recipe)
         fsm.handle(UserIntent(intent=Intent.SKIP))
-        assert fsm.step_index == 1
+        effs = fsm.handle(UserIntent(intent=Intent.CANCEL))
+        assert fsm.step_index == 0 and fsm.state == State.COOKING
+        assert any(e.kind == "show" and e.page == "cooking" for e in effs)
 
     def test_skip_on_last_step_finishes(self, fixture_recipe):
         fsm = to_cooking(CookingFSM(), fixture_recipe)
         fsm.handle(UserIntent(intent=Intent.NEXT))
+        fsm.handle(UserIntent(intent=Intent.SKIP))
         fsm.handle(UserIntent(intent=Intent.SKIP))
         assert fsm.state == State.DONE
 
@@ -250,7 +295,7 @@ class TestIllegalTransitions:
 
     def test_cooking_intents_ignored_in_idle(self):
         fsm = CookingFSM()
-        for it in (Intent.BACK, Intent.SKIP, Intent.ASK_DURATION, Intent.WATCH_FIRE):
+        for it in (Intent.BACK, Intent.SKIP, Intent.ASK_DURATION):
             before = fsm.state
             fsm.handle(UserIntent(intent=it))
             assert fsm.state == before
@@ -362,6 +407,75 @@ class TestWatchFire:
         assert fsm.state == State.COOKING
         assert any("摄像头关着" in t for t in texts(effs))
 
+    def test_watch_fire_works_in_idle(self):
+        """真机（12/29）：结束做菜回到 IDLE 后说「看看火」，原来静默丢弃，不开镜头也不看。"""
+        fsm = CookingFSM()
+        effs = fsm.handle(UserIntent(intent=Intent.WATCH_FIRE))
+        assert fsm.state == State.WATCH_FIRE
+        assert "open_camera" in kinds(effs) and "run_vision" in kinds(effs)
+        exit_effs = fsm.handle(UserIntent(intent=Intent.STOP_WATCH))
+        assert fsm.state == State.IDLE
+        assert "close_camera" in kinds(exit_effs)
+        assert any(e.kind == "show" and e.page == "idle" for e in exit_effs)
+
+    def test_watch_fire_in_idle_vision_result_is_spoken(self):
+        fsm = CookingFSM()
+        fsm.handle(UserIntent(intent=Intent.WATCH_FIRE))
+        effs = fsm.handle(VisionReady(kind="wok", visible=False, advice="", confidence="low"))
+        assert any("看不到" in t for t in texts(effs))
+        assert fsm.state == State.WATCH_FIRE
+
+    def test_vision_result_switches_to_watch_result_page(self, fixture_recipe):
+        """E1：看得到且置信够 → 切结果页，带 advice 与当前 step/total。"""
+        fsm = to_cooking(CookingFSM(), fixture_recipe)
+        fsm.handle(UserIntent(intent=Intent.NEXT))
+        fsm.handle(UserIntent(intent=Intent.WATCH_FIRE))
+        step = fsm.current_step().idx
+        effs = fsm.handle(VisionReady(kind="wok", visible=True,
+                                      advice="看起来火有点大，先把火拧小一圈。",
+                                      confidence="high"))
+        shows = [e for e in effs if e.kind == "show"]
+        assert shows and shows[-1].page == "watch_result"
+        assert shows[-1].data["advice"].startswith("看起来火有点大")
+        assert shows[-1].data["step"] == step
+        assert shows[-1].data["total"] == fsm.total_steps()
+        assert fsm.state == State.WATCH_FIRE
+
+    def test_vision_invisible_switches_to_blind_page(self, fixture_recipe):
+        """E2：看不到锅 → 切「我看不到锅」页，state 仍为 WATCH_FIRE。"""
+        fsm = to_cooking(CookingFSM(), fixture_recipe)
+        fsm.handle(UserIntent(intent=Intent.WATCH_FIRE))
+        effs = fsm.handle(VisionReady(kind="wok", visible=False, advice="", confidence="low"))
+        shows = [e for e in effs if e.kind == "show"]
+        assert shows and shows[-1].page == "watch_blind"
+        assert fsm.state == State.WATCH_FIRE
+
+    def test_vision_low_confidence_switches_to_unclear_page(self, fixture_recipe):
+        """E3：置信不足 → 切「我看不太准」页，advice 作为副标题来源。"""
+        fsm = to_cooking(CookingFSM(), fixture_recipe)
+        fsm.handle(UserIntent(intent=Intent.WATCH_FIRE))
+        effs = fsm.handle(VisionReady(kind="wok", visible=True,
+                                      advice="我看不太准，蒸汽挡住了锅面。",
+                                      confidence="low"))
+        shows = [e for e in effs if e.kind == "show"]
+        assert shows and shows[-1].page == "watch_unclear"
+        assert "蒸汽挡住" in shows[-1].data["subtitle"]
+        assert fsm.state == State.WATCH_FIRE
+
+    def test_watch_retry_voice_words_map_to_watch_fire(self):
+        """E2/E3 的「再看一次」「再帮我看一眼」→ WATCH_FIRE（在 WATCH_FIRE 内重跑视觉）。"""
+        assert parse_intent("再看一次", State.WATCH_FIRE) == Intent.WATCH_FIRE
+        assert parse_intent("再帮我看一眼", State.WATCH_FIRE) == Intent.WATCH_FIRE
+
+    def test_retry_word_in_recommend_still_means_recognize_again(self):
+        """「再看一次」按状态消解：荐菜页仍是重新识别（B5 不回归）。"""
+        assert parse_intent("再看一次", State.RECOMMEND) == Intent.START_RECOMMEND
+        fsm = CookingFSM()
+        fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        effs = fsm.handle(UserIntent(intent=Intent.WATCH_FIRE))
+        assert any(e.kind == "open_camera" and e.text == "recommend" for e in effs)
+        assert fsm.state == State.RECOMMEND
+
 
 # ==========================================================================
 # 八、救场旁路
@@ -398,6 +512,20 @@ class TestWebRecipe:
         effs = fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": "青椒肉丝"}))
         assert fsm.state == State.SOURCING
         assert "start_sourcing" in kinds(effs)
+
+    @pytest.mark.parametrize("junk", [
+        "从learner到builder到founder的能力",   # 真机原样日志
+        "learner",
+        "BBQ 2",
+        "一二三四五六七八九十十一十二",         # 过长
+    ])
+    def test_new_dish_rejects_unheard_name(self, junk):
+        """没听清的串（英文/超长）不得进 sourcing，也不得拿去找做法。"""
+        fsm = CookingFSM()
+        effs = fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": junk}))
+        assert fsm.state == State.IDLE
+        assert "start_sourcing" not in kinds(effs)
+        assert any("没听清" in t for t in texts(effs))
 
     def test_new_dish_offline_refused(self):
         fsm = CookingFSM(online=False)
@@ -467,6 +595,91 @@ class TestWebRecipe:
             key_points=(), source_note="x")) == []
         assert fsm.state == State.IDLE
 
+    def test_stale_recommend_ready_does_not_pull_back_from_sourcing(self, fixture_recipe):
+        """真机回归：看菜识别慢，用户先说「我想做佛跳墙」，荐菜结果晚到不得把页面拽回去。"""
+        fsm = CookingFSM()
+        fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": "佛跳墙"}))
+        assert fsm.state == State.SOURCING
+        effs = fsm.handle(RecommendReady(ingredients=("鸡蛋",),
+                                         recommendations=(_Rec(fixture_recipe),)))
+        assert effs == []
+        assert fsm.state == State.SOURCING      # 仍停在 sourcing，草稿还能落进来
+
+    def test_recommend_ready_only_renders_in_recommend(self, fixture_recipe):
+        fsm = CookingFSM()
+        to_cooking(fsm, fixture_recipe)
+        assert fsm.handle(RecommendReady(ingredients=(), recommendations=())) == []
+        assert fsm.state == State.COOKING
+        assert fsm.step_index == 0
+
+
+# ==========================================================================
+# 九·补、本地优先 + 做菜中不换菜（真机：库里有的菜也被拿去联网；做菜途中被一句话换掉）
+# ==========================================================================
+class TestLocalFirst:
+    @pytest.mark.parametrize("spoken", [
+        "番茄炒蛋",                 # 同名
+        "西红柿炒蛋",               # 同义叫法
+        "我想做蛋炒饭",             # 带口语外壳
+        "蛋炒饭的做法",
+        "番茄炒蛋还是",
+    ])
+    def test_local_dish_loads_without_sourcing(self, spoken):
+        lib = load_library(DATA_DIR)
+        fsm = CookingFSM(online=True, library=lib)
+        effs = fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": spoken}))
+        assert "start_sourcing" not in kinds(effs)
+        assert fsm.state == State.PREP
+        assert any("这道我会" in t for t in texts(effs))
+
+    def test_local_dish_loads_even_when_offline(self):
+        fsm = CookingFSM(online=False, library=load_library(DATA_DIR))
+        fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": "蛋炒饭"}))
+        assert fsm.state == State.PREP
+
+    def test_unknown_dish_still_goes_online(self):
+        fsm = CookingFSM(online=True, library=load_library(DATA_DIR))
+        effs = fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": "佛跳墙"}))
+        assert fsm.state == State.SOURCING
+        assert "start_sourcing" in kinds(effs)
+        # 模型不再说这句了，所以「没做过、上网找」必须由机器自己播
+        joined = "".join(texts(effs))
+        assert "我没做过" in joined and "上网给你找做法" in joined
+
+    @pytest.mark.parametrize("spoken", ["红烧鱼", "蒸真鲷"])
+    def test_partial_overlap_is_not_treated_as_local(self, spoken):
+        """「红烧鱼」不得命中「红烧肉」/「红烧排骨」：对不上就交给联网，不硬凑。"""
+        lib = load_library(DATA_DIR)
+        assert lib.resolve(spoken) is None
+
+    def test_new_dish_during_cooking_keeps_current_pot(self, fixture_recipe):
+        fsm = to_cooking(CookingFSM(online=True, library=load_library(DATA_DIR)), fixture_recipe)
+        fsm.handle(UserIntent(intent=Intent.NEXT))
+        effs = fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": "蛋炒饭"}))
+        assert fsm.state == State.COOKING
+        assert fsm.step_index == 1
+        assert fsm.recipe is fixture_recipe
+        assert "start_sourcing" not in kinds(effs)
+        assert any("先把手上这锅" in t for t in texts(effs))
+
+    def test_new_dish_after_done_can_switch(self, fixture_recipe):
+        fsm = to_cooking(CookingFSM(library=load_library(DATA_DIR)), fixture_recipe)
+        fsm.handle(UserIntent(intent=Intent.END))
+        fsm.handle(UserIntent(intent=Intent.NEW_DISH, args={"name": "蛋炒饭"}))
+        assert fsm.state == State.PREP
+        assert fsm.recipe.name == "蛋炒饭"
+
+
+def test_clean_dish_name_strips_spoken_shell():
+    from app.domain.recipes import clean_dish_name
+
+    assert clean_dish_name("我想做佛跳墙的做法") == "佛跳墙"
+    assert clean_dish_name("番茄炒蛋还是") == "番茄炒蛋"
+    assert clean_dish_name("做个 蛋炒饭吧") == "蛋炒饭"
+    assert clean_dish_name("醋溜白菜") == "醋溜白菜"       # 结尾是「菜」的菜名不能被削
+    assert clean_dish_name("  ") == ""
+
 
 # ==========================================================================
 # 十、断网是能力开关（D5），不丢上下文
@@ -483,10 +696,21 @@ class TestNetwork:
 
     def test_offline_then_online_notifies(self, fixture_recipe):
         fsm = to_cooking(CookingFSM(), fixture_recipe)
+        fsm.handle(UserIntent(intent=Intent.NEXT))
         fsm.handle(NetChanged(online=False))
+        before = (fsm.state, fsm.step_index)
         effs = fsm.handle(NetChanged(online=True))
         assert fsm.online is True
         assert any("网好了" in t for t in texts(effs))
+        show_eff = [e for e in effs if e.kind == "show"][0]
+        assert show_eff.page == "online"
+        assert show_eff.data.get("step") == fsm.current_step().idx
+        assert (fsm.state, fsm.step_index) == before      # 不自动切回、不推进
+
+        # 「继续」才回到做菜页，且不推进当前步
+        effs = fsm.handle(UserIntent(intent=Intent.RESUME))
+        assert (fsm.state, fsm.step_index) == before
+        assert any(e.page == "cooking" for e in effs if e.kind == "show")
 
     def test_offline_exits_watch_fire_safely(self, fixture_recipe):
         fsm = to_cooking(CookingFSM(), fixture_recipe)
@@ -506,6 +730,37 @@ class TestNetwork:
         assert fsm.handle(NetChanged(online=True)) == []
 
 
+class TestError:
+    def test_missing_step_data_shows_error_and_never_advances(self, fixture_recipe):
+        """A8：步骤数据读取失败时必须停在原步骤，不得自动跳步/编造下一步。"""
+        recipe = copy.deepcopy(fixture_recipe)
+        fsm = to_cooking(CookingFSM(), recipe)
+        fsm.handle(UserIntent(intent=Intent.NEXT))   # 先走到第 2 步
+        saved = list(recipe.steps)
+        recipe.steps[:] = saved[:1]                  # 第 2 步数据突然读不到
+        effs = fsm.handle(UserIntent(intent=Intent.NEXT))
+        assert fsm.state == State.COOKING            # 绝不误判成 DONE
+        assert fsm.step_index == 1
+        err = [e for e in effs if e.kind == "show"][-1]
+        assert err.page == "error" and err.data.get("step") == 2
+        assert any("读取失败" in t for t in texts(effs))
+
+        # 重试：数据恢复后回到当前步，不推进
+        recipe.steps[:] = saved
+        effs = fsm.handle(UserIntent(intent=Intent.REPEAT))
+        assert fsm.state == State.COOKING and fsm.step_index == 1
+        assert any(e.page == "cooking" and e.data.get("step") == 2
+                   for e in effs if e.kind == "show")
+
+        # 上一步：回到第 1 步
+        recipe.steps[:] = saved[:1]
+        fsm.handle(UserIntent(intent=Intent.NEXT))
+        effs = fsm.handle(UserIntent(intent=Intent.BACK))
+        assert fsm.step_index == 0
+        assert any(e.page == "cooking" and e.data.get("step") == 1
+                   for e in effs if e.kind == "show")
+
+
 # ==========================================================================
 # 十一、计时到点只提醒不推进
 # ==========================================================================
@@ -518,6 +773,23 @@ class TestTimer:
         assert fsm.step_index == before
         assert fsm.state == State.COOKING
         assert any("到了" in t for t in texts(effs))
+        show_eff = [e for e in effs if e.kind == "show"][-1]
+        assert show_eff.page == "timer_alert"
+        assert show_eff.data.get("step") == 2
+
+    def test_timer_alert_wait_more_restarts_without_advancing(self, fixture_recipe):
+        """D7「再等一会儿」：重新计时，不推进；「这步做好了」才推进。"""
+        fsm = to_cooking(CookingFSM(), fixture_recipe)
+        fsm.handle(UserIntent(intent=Intent.NEXT))   # 第2步 60s
+        fsm.handle(TimerFired(step_idx=2))
+        effs = fsm.handle(UserIntent(intent=Intent.RESUME))
+        assert fsm.step_index == 1
+        assert "start_timer" in kinds(effs)
+        assert any(e.kind == "show" and e.page == "cooking" for e in effs)
+        # 再次到点，用户点「这步做好了」才推进
+        fsm.handle(TimerFired(step_idx=2))
+        fsm.handle(UserIntent(intent=Intent.NEXT))
+        assert fsm.state == State.DONE       # 夹具最后一步：用户确认后才完成
 
     def test_timer_fired_outside_cooking_ignored(self, fixture_recipe):
         fsm = to_cooking(CookingFSM(), fixture_recipe)
@@ -612,6 +884,30 @@ class TestSnapshot:
         fsm = CookingFSM()
         snap = {"state": "COOKING", "recipe_id": fixture_recipe.recipe_id, "step_i": 99}
         assert fsm.restore(snap, library) is False
+
+    def test_disclaimer_gate_and_snapshot(self, fixture_recipe, library):
+        """A2 首次开机免责：确认前只接受 ACK_DISCLAIMER，确认后随快照落盘。"""
+        fsm = CookingFSM(disclaimer_acked=False)
+        assert fsm.disclaimer_pending is True
+        blocked = fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        assert fsm.state == State.IDLE
+        assert any(e.kind == "speak" for e in blocked)
+        effs = fsm.handle(UserIntent(intent=Intent.ACK_DISCLAIMER, origin="touch"))
+        assert fsm.disclaimer_pending is False
+        assert "persist" in kinds(effs)
+        assert fsm.snapshot()["disclaimer_acked"] is True
+        # 确认后正常进荐菜
+        fsm.handle(UserIntent(intent=Intent.START_RECOMMEND))
+        assert fsm.state == State.RECOMMEND
+        # 旧快照没这个字段 → 保持构造时的未确认（设备升级后弹出一次）
+        fresh = CookingFSM(disclaimer_acked=False)
+        old_snap = {"state": "IDLE", "recipe_id": None, "step_i": 0}
+        assert fresh.restore(old_snap, library) is True
+        assert fresh.disclaimer_pending is True
+        # 已确认的快照 → 恢复后不再弹
+        reborn = CookingFSM(disclaimer_acked=False)
+        assert reborn.restore(fsm.snapshot(), library) is True
+        assert reborn.disclaimer_pending is False
 
 
 # ==========================================================================

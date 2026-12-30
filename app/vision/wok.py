@@ -19,10 +19,12 @@ from .vlm import VLM, VLMError, parse_json_object
 CONFIDENCE_LEVELS = ("high", "medium", "low")
 UNCERTAIN = "我看不太准，"
 
-WOK_PROMPT = """看锅里的情况，判断火候或是否需要救场。
+WOK_PROMPT = """只看这张画面里真实能看到的东西，判断锅里的火候或是否需要救场。
 只输出 JSON：{"visible":true,"confidence":"high|medium|low",
 "findings":["观察到的现象"],"advice":"一句话建议"}
-看不到锅就让 visible=false。不要给出你没看到依据的判断。"""
+必须区分「看到」和「猜到」：只有画面里真的能看到火苗/灶火，才可以说火开着或火大；
+画面里没有火苗、看不到锅、或者看不清，就让 visible=false，findings 只写实际看到的，
+不要根据常识补全，不要给出你没看到依据的判断。"""
 
 RESCUE_PROMPT = """用户说菜出了问题（{symptom}），看锅判断怎么救。
 只输出 JSON：{"visible":true,"confidence":"high|medium|low",

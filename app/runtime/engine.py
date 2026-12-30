@@ -36,6 +36,7 @@ class Engine:
                  vision: Optional[Callable] = None, camera: Optional[Callable] = None,
                  inject: Optional[Callable] = None,
                  close_session: Optional[Callable] = None,
+                 battery: Optional[Callable] = None,
                  logger: Optional[Callable] = None) -> None:
         self.fsm = fsm
         self.library = library
@@ -48,6 +49,7 @@ class Engine:
         self._camera = camera
         self._inject = inject
         self._close_session = close_session
+        self._battery = battery          # 可选：电量百分比读取器（板端读 sysfs）
         self._log = logger or (lambda msg: None)
 
         self.page: str = "idle"
@@ -74,6 +76,10 @@ class Engine:
                 self._log("会话恢复失败（按新会话开始）：%s" % e)
                 restored = False
         self.camera_off = bool(self.fsm.snapshot().get("camera_off_by_user"))
+        if getattr(self.fsm, "disclaimer_pending", False):
+            # A2 首次开机免责：确认前停在这一页，不进做菜流程
+            self.show("disclaimer")
+            return restored
         self.show(self._home_page(), self._home_data())
         if restored and self.fsm.recipe is not None:
             step = self.fsm.current_step()
@@ -101,7 +107,7 @@ class Engine:
         if st == State.PREP:
             return {"name": recipe.name,
                     "ingredients": ["%s %s" % (i.name, i.amount) for i in recipe.ingredients],
-                    "prep_steps": [s.instruction for s in recipe.steps[:1]]}
+                    "prep_steps": list(recipe.prep_steps)}
         step = self.fsm.current_step()
         if step is not None:
             return self._cooking_data(step)
@@ -152,8 +158,15 @@ class Engine:
         if kind == Intent.CAMERA_OFF:
             self.camera_off = True       # 只有用户亲口/亲手关，才置这个状态
             self.preview = None          # 并立刻清掉画面（隐私）
-        elif kind == Intent.CAMERA_ON:
+            return self.send(it)
+        if kind == Intent.CAMERA_ON:
             self.camera_off = False
+            effects = self.send(it)
+            if self.page == "camera_off":
+                # 之前停在「摄像头已关」页：开摄像头后必须回到当前状态对应的页面，
+                # 否则屏幕一直显示“摄像头已关”，用户以为没打开（真机 12/29）
+                self.show(self._home_page(), self._home_data())
+            return effects
         return self.send(it)
 
     def _run(self, effects) -> list:
@@ -164,6 +177,9 @@ class Engine:
                 self._apply(e)
             except Exception as err:     # 单个副作用失败不能拖垮主循环
                 self._log("副作用 %s 执行失败：%s" % (getattr(e, "kind", "?"), err))
+        # A2 首次开机免责确认后（语音/触摸都走这里）：离开免责页回到当前状态对应页面
+        if self.page == "disclaimer" and not getattr(self.fsm, "disclaimer_pending", False):
+            self.show(self._home_page(), self._home_data())
         return effects
 
     # ------------------------------------------------------------------
@@ -240,7 +256,10 @@ class Engine:
         """
         self.preview = jpeg or None
         self._preview_dirty = True
-        self._log("镜头画面已就绪（%d 字节）" % len(self.preview or b""))
+        if self.preview:
+            self._log("镜头画面已就绪（%d 字节）" % len(self.preview))
+        else:
+            self._log("镜头画面已撤下")
 
     def _render(self) -> Optional[PageModel]:
         if self.screen is None:
@@ -249,8 +268,17 @@ class Engine:
                  "preview": self.preview, "voice_off": self.voice_off}
         if self.timers is not None and self.fsm.state == State.COOKING:
             flags["timer_sec"] = self.timers.remaining
+        if self._battery is not None:
+            try:
+                flags["battery_pct"] = self._battery()
+            except Exception:
+                flags["battery_pct"] = None
+        # 做菜/完成页需要菜名（纯展示字段，不改状态机任何数据）
+        data = dict(self.page_data)
+        if self.fsm.recipe is not None and self.page in ("cooking", "done", "paused"):
+            data.setdefault("name", self.fsm.recipe.name)
         self._preview_dirty = False
-        self.model = self.screen.render(self.page, self.page_data, **flags)
+        self.model = self.screen.render(self.page, data, **flags)
         return self.model
 
     def persist(self) -> bool:

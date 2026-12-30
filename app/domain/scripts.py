@@ -76,6 +76,11 @@ class Scripts:
     SESSION_END = "行，那就到这儿。"
     NOT_IN_COOKING = "现在还没开始做菜。"
     NO_DURATION = "这步没写时长，我不瞎猜。"
+    # ---- A2 首次开机免责 ----
+    DISCLAIMER_ACK = "好，开始用。"
+    DISCLAIMER_REMIND = "先点「知道了，开始用」，或者对我说「知道了」。"
+    # ---- A8 错误状态 ----
+    DATA_ERROR = "{reason}，你的进度还停在第{idx}步。"
 
     @staticmethod
     def fill(template: str, **kwargs) -> str:

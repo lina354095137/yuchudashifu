@@ -22,22 +22,78 @@ from typing import Optional
 from ..domain.commands import parse as parse_local
 from ..events import Intent, State, UserIntent
 
-# 真机踩过：模型有时会把标记写成 [CMD:x] 或 【CMD:x】或带空格 << CMD:x >>，都要认
+# 真机踩过：
+# - 模型把标记写成 [CMD:x] / 【CMD:x】/ << CMD:x >>，都要认；
+# - 模型把 `find_recipe` 写成 `find recipe`（空格），认不出就等于没下指令（真机踩过）；
+# - 模型偶尔照着英文标记名念出来，用户听到英文。所以提示词改成中文标记名，
+#   这里中英都收，中文泄漏出来也是人话。
 MARKER_RE = re.compile(
-    r"[<\[【]{1,2}\s*CMD\s*:\s*([a-z_]+)\s*(?::\s*([^>\]】]*))?\s*[>\]】]{1,2}",
+    r"[<\[【]{1,2}\s*CMD\s*:\s*([A-Za-z_\- \u4e00-\u9fa5]{1,24}?)"
+    r"\s*(?::\s*([^>\]】]*))?\s*[>\]】]{1,2}",
+    re.IGNORECASE)
+# 没写完的标记：有开头、没有结尾的 >>，并且一直延伸到这段话的最后
+MARKER_OPEN_RE = re.compile(
+    r"[<\[【]{1,2}\s*CMD\s*:\s*([A-Za-z_\- \u4e00-\u9fa5]{1,24}?)"
+    r"(?::\s*([^>\]】\n]*))?\s*$",
     re.IGNORECASE)
 
+# 中文标记名 → 工具名（提示词里给模型写的都是中文，模型偶尔才自创英文）
+ALIASES = {
+    "下一步": "next", "好了": "next", "上一步": "back", "退回": "back",
+    "跳过": "skip", "跳过这步": "skip", "确定跳过": "skip",
+    "再说一遍": "repeat", "重复": "repeat",
+    "暂停": "pause", "停一下": "pause", "继续": "resume",
+    "再等一会儿": "resume", "再等会儿": "resume", "再等等": "resume",
+    "备料完成": "prep_done", "开始做": "prep_done",
+    "荐菜": "start_recommend", "看菜": "start_recommend", "今天吃什么": "start_recommend",
+    "再看看": "start_recommend", "重看一次": "start_recommend",
+    "重新看": "start_recommend", "重新识别": "start_recommend",
+    "选菜": "select_dish", "选": "select_dish",
+    "找做法": "find_recipe", "找菜谱": "find_recipe", "学做法": "find_recipe",
+    "确认": "confirm_yes", "可以": "confirm_yes",
+    "不对": "confirm_no", "换一道": "confirm_no",
+    "看火": "watch_fire", "不看了": "stop_watch",
+    "再看一次": "watch_fire", "再帮我看一眼": "watch_fire",
+    "救场": "rescue", "糊了": "rescue",
+    "多久": "ask_duration", "开摄像头": "camera_on", "关摄像头": "camera_off",
+    "结束": "end", "退出": "end", "不做了": "end", "回待机": "end", "唤醒": "wake",
+    "取消": "cancel", "取消吧": "cancel", "回去荐菜": "cancel", "不找了": "cancel",
+    "不跳了": "cancel",
+    "知道了": "ack_disclaimer", "开始用": "ack_disclaimer",
+    "知道了开始用": "ack_disclaimer", "免责": "ack_disclaimer",
+}
+
+# 音量只有 up/down 两个参数，中文说法直接翻成参数（不能靠 raw 传）
+_VOLUME_WORDS = {"大声": "up", "小声": "down"}
+
+
+def normalize_marker(name: str, raw: str = "") -> tuple:
+    """标记名 + 参数归一 → (工具名, 参数)。中文音量词翻成 up/down。"""
+    key = (name or "").strip()
+    if key in _VOLUME_WORDS:
+        return "volume", _VOLUME_WORDS[key]
+    return normalize_tool(key), (raw or "").strip()
+
+
+def normalize_tool(name: str) -> str:
+    """标记名归一：空格/连字符→下划线、小写、中文别名映射。"""
+    raw = (name or "").strip()
+    if raw in ALIASES:
+        return ALIASES[raw]
+    return re.sub(r"[\s\-]+", "_", raw.lower())
+
 MARKER_HINT = """说话要短、动词开头、一次只说一件事。除此之外，如果用户这句话是在下指令，
-请在你的**文本**最后附上对应标记（标记不会被念出来）：
-做完了一步/确认继续 <<CMD:next>> ｜ 上一步 <<CMD:back>> ｜ 跳过 <<CMD:skip>>
-再说一遍 <<CMD:repeat>> ｜ 暂停 <<CMD:pause>> ｜ 继续 <<CMD:resume>>
-备料完成 <<CMD:prep_done>> ｜ 选第几个 <<CMD:select_dish:2>>
-想做某道菜 <<CMD:find_recipe:青椒肉丝>> ｜ 确认网上做法 <<CMD:confirm_yes>>
-不对或换一道 <<CMD:confirm_no>> ｜ 看火 <<CMD:watch_fire>> ｜ 不用看了 <<CMD:stop_watch>>
-糊了咸了 <<CMD:rescue>> ｜ 这步要多久 <<CMD:ask_duration>>
-开摄像头 <<CMD:camera_on>> ｜ 关摄像头 <<CMD:camera_off>>
-大声 <<CMD:volume:up>> ｜ 小声 <<CMD:volume:down>> ｜ 结束 <<CMD:end>>
-没有指令就不要加任何标记。"""
+请在你的**文本**最后附上对应标记（标记不会被念出来，也不要念出字母）：
+做完了一步/确认继续 <<CMD:下一步>> ｜ 上一步 <<CMD:上一步>> ｜ 跳过 <<CMD:跳过>>
+再说一遍 <<CMD:再说一遍>> ｜ 暂停 <<CMD:暂停>> ｜ 继续 <<CMD:继续>>
+备料完成 <<CMD:备料完成>> ｜ 选第几个 <<CMD:选菜:2>>
+想做某道菜（不管在不在菜谱库里）<<CMD:找做法:青椒肉丝>> ｜ 确认网上做法 <<CMD:确认>>
+不对或换一道 <<CMD:不对>> ｜ 看火、再看一次 <<CMD:看火>> ｜ 不用看了 <<CMD:不看了>>
+糊了咸了 <<CMD:救场>> ｜ 这步要多久 <<CMD:多久>>
+开摄像头 <<CMD:开摄像头>> ｜ 关摄像头 <<CMD:关摄像头>>
+大声 <<CMD:大声>> ｜ 小声 <<CMD:小声>> ｜ 结束、退出、不做了 <<CMD:结束>> ｜ 回待机 <<CMD:结束>> ｜ 取消、回去荐菜、不跳了 <<CMD:取消>> ｜ 再等一会儿 <<CMD:继续>> ｜ 确定跳过 <<CMD:跳过>>
+首次开机的免责页，用户说「知道了」「开始用」 <<CMD:知道了>>
+没有指令就不要加任何标记。标记里的字一律用中文，**不许出现英文单词**。"""
 
 # 工具 → (目标 Intent, 需要哪些参数, 说明)。顺序即对外 schema 顺序。
 TOOL_SPECS = {
@@ -61,7 +117,9 @@ TOOL_SPECS = {
     "camera_off": (Intent.CAMERA_OFF, (), "关摄像头（隐私开关）"),
     "volume": (Intent.VOLUME_UP, ("dir",), "音量：dir=up/down"),
     "wake": (Intent.WAKE, (), "唤醒"),
-    "end": (Intent.END, (), "结束本次做菜"),
+    "end": (Intent.END, (), "结束本次做菜，回到待机"),
+    "cancel": (Intent.CANCEL, (), "取消当前识别/检索，回荐菜或待机"),
+    "ack_disclaimer": (Intent.ACK_DISCLAIMER, (), "首次开机免责页：知道了，开始用"),
 }
 
 STEP_CHANGING = frozenset({Intent.NEXT, Intent.BACK, Intent.SKIP})
@@ -86,12 +144,25 @@ def specs() -> list:
     ]
 
 
-def extract_markers(text: str) -> tuple:
-    """返回 (干净文本, [(tool, raw_arg), ...])。标记只进状态机，不进显示与日志正文。"""
+def extract_markers(text: str, allow_truncated: bool = False) -> tuple:
+    """返回 (干净文本, [(tool, raw_arg), ...])。标记只进状态机，不进显示与日志正文。
+
+    allow_truncated=True 时，还接受**结尾没写完**的标记（只有开头没有 >>）。
+    真机踩过：模型的回话被服务端截在标记中间——「好，酸辣土豆丝。<<CMD:找做法:酸辣土豆」，
+    结尾的 >> 永远不会到，按完整标记去认就等于模型没下指令，设备毫无反应。
+    只在「这段话已经说完」时用（voice_loop._flush_text），逐字接收时不能用。
+    """
     found: list = []
-    for m in MARKER_RE.finditer(text or ""):
-        found.append((m.group(1).lower(), (m.group(2) or "").strip()))
-    clean = MARKER_RE.sub("", text or "").strip()
+    body = text or ""
+    for m in MARKER_RE.finditer(body):
+        found.append(normalize_marker(m.group(1), m.group(2) or ""))
+    body = MARKER_RE.sub("", body)
+    if allow_truncated:
+        m = MARKER_OPEN_RE.search(body)
+        if m:
+            found.append(normalize_marker(m.group(1), m.group(2) or ""))
+            body = body[:m.start()] + body[m.end():]
+    clean = body.strip()
     clean = re.sub(r"\s{2,}", " ", clean)
     return clean, found
 
@@ -203,7 +274,7 @@ def intent_from_marker(name: str, raw: str = "") -> Optional[UserIntent]:
     由主循环统一交给 `Engine.intent()`，与触摸走同一条路径（架构 D8）。
     参数非法（选菜序号越界、音量方向写错）一律返回 None：宁可不执行，也不猜。
     """
-    tool = (name or "").strip().lower()
+    tool = normalize_tool(name or "")
     spec = TOOL_SPECS.get(tool)
     if spec is None:
         return None

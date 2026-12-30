@@ -173,7 +173,192 @@ def test_unknown_event_is_ignored():
 
 def test_system_prompt_includes_marker_hint():
     text = build_system_prompt("人设", extra="额外要求")
-    assert "人设" in text and "额外要求" in text and "<<CMD:next>>" in text
+    assert "人设" in text and "额外要求" in text and "<<CMD:下一步>>" in text
+
+
+def test_prompt_keeps_model_from_claiming_it_will_search_online():
+    """真机：会做的菜，模型也说「这个我没做过，我上网给你找做法」。改由机器判断并播报。"""
+    text = build_system_prompt("人设")
+    assert "好，佛跳墙。<<CMD:找做法:佛跳墙>>" in text      # 示例只做简短确认
+    assert "你：这个我没做过" not in text                    # 示例里不再出现这句话
+    assert "不要说" in text and "我上网给你找做法" in text    # 明确禁止
+    assert "不管在不在【菜谱库】" in text                    # 不再让模型判断在不在库里
+
+
+def test_quit_words_are_taught_to_the_model_as_end():
+    """真机（12/27 日志）：用户说「退出」，模型回了「好，糖醋排骨。」且没带标记，
+    设备不停。要教会模型：退出/不做了 = 结束；模型若写成 <<CMD:退出>> 也要认。"""
+    from app.dialogue.tools import MARKER_HINT, intent_from_marker, normalize_marker
+
+    text = build_system_prompt("人设")
+    assert "退出 / 不做了" in text
+    assert "结束、退出、不做了 <<CMD:结束>>" in MARKER_HINT
+    for word in ("退出", "不做了"):
+        name, _ = normalize_marker(word)
+        assert name == "end"
+        assert intent_from_marker(name, "").intent.value == "END"
+
+
+def test_audio_right_after_a_command_marker_is_not_played():
+    """真机（12/27 日志）：带指令的回复里，标记文字到了之后还会再来 1~4 秒声音，
+    用户听到一句英文尾巴（模型把标记念出来）。标记之后一小段时间的下行声音不播。"""
+    import time
+    from app.dialogue.voice_loop import VoiceLoop
+
+    class Eng:
+        def post(self, ev):
+            pass
+
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
+    assert v._mute_until == 0.0
+    v._pending = "好，接着下一步。<<CMD:下一步>>"
+    assert v._drain_markers() == 1
+    assert v._mute_until > time.monotonic()
+    assert v.AUDIO_MUTE_AFTER_MARKER <= 8.0      # 不能太长，否则会吃掉下一句回复的开头
+    v._pending = "先烧热锅倒油。"
+    assert v._drain_markers() == 0
+
+
+def _tone(seconds: float, level: float = 0.5) -> bytes:
+    import array
+    return array.array("f", [level] * int(24000 * seconds)).tobytes()
+
+
+def test_post_marker_audio_keeps_the_sentence_tail_and_stops_at_the_pause():
+    """用户反馈：标记之后的声音整块丢掉会截掉最后半个字。要留到第一个停顿为止。"""
+    from app.dialogue.voice_loop import trim_after_marker
+
+    pcm = _tone(0.3) + _tone(0.3, 0.0) + _tone(0.4)      # 收尾 + 停顿 + 念标记
+    assert trim_after_marker(pcm) == pcm[: int(0.3 * 24000) * 4]
+
+
+def test_post_marker_audio_without_pause_is_capped_short():
+    from app.dialogue.voice_loop import trim_after_marker
+
+    pcm = _tone(1.2)
+    assert trim_after_marker(pcm) == pcm[: int(0.6 * 24000) * 4]
+    assert trim_after_marker(b"") == b""
+
+
+def test_post_marker_audio_with_leading_silence_is_a_new_sentence():
+    """真机（12/29 日志）：标记后第一块声音开头有 ~0.48s 静音再接说话（下一句开头）。
+    旧逻辑在第 80ms 就撞上这段静音，把整块切成只剩 80ms 静音，下一句开头被吞。
+    明显前导静音要当作新一句，整块保留；整块静音则不用播。"""
+    from app.dialogue.voice_loop import trim_after_marker
+
+    pcm = _tone(0.48, 0.0) + _tone(0.52)
+    assert trim_after_marker(pcm) == pcm
+    assert trim_after_marker(_tone(1.0, 0.0)) == b""
+
+def test_persona_library_head_no_longer_tells_model_to_say_search_online():
+    from app.dialogue.persona import build_persona
+
+    class Lib:
+        @staticmethod
+        def all():
+            return []
+
+    prompt = build_persona(Lib())
+    assert "遇到菜名一律说「我上网给你找做法」" not in prompt
+    assert "就说「这个我没做过" not in prompt
+
+
+def test_truncated_marker_at_end_of_utterance_is_still_accepted():
+    """真机原样日志（13:03:28）：回话被截在标记中间，结尾的 >> 没有到。
+    按完整标记去认 = 模型没下指令 = 设备毫无反应。"""
+    from app.dialogue.voice_loop import VoiceLoop
+
+    posted = []
+
+    class Eng:
+        class fsm:
+            class state:
+                value = "IDLE"
+
+        def post(self, ev):
+            posted.append(ev)
+
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
+    assert v._flush_text("好，酸辣土豆丝。<<CMD:找做法:酸辣土豆") == 1
+    assert posted[0].intent.value == "NEW_DISH"
+    assert posted[0].args["name"] == "酸辣土豆"
+
+    assert v._flush_text("好，接着下一步。<<CMD:下一步") == 1
+    assert posted[1].intent.value == "NEXT"
+
+
+def test_truncated_marker_is_not_accepted_while_streaming():
+    """逐字接收时不能用这条宽松规则：标记只是还没收全，不是被截断。"""
+    from app.dialogue.tools import extract_markers
+
+    clean, markers = extract_markers("好。<<CMD:下一步")
+    assert markers == [] and "CMD" in clean
+
+
+def test_flushing_text_without_any_marker_does_nothing():
+    from app.dialogue.voice_loop import VoiceLoop
+
+    class Eng:
+        class fsm:
+            class state:
+                value = "IDLE"
+
+        def post(self, ev):
+            raise AssertionError("不该投递任何意图")
+
+    v = VoiceLoop(Eng(), api_key="k", url="", persona="", library=object())
+    assert v._flush_text("好，酸辣土豆丝。") == 0
+    assert v._flush_text("先腌黄瓜，加盐杀出水分。") == 0
+
+
+def _run_voice(monkeypatch, probe_results, io_errors):
+    """用假的网络探测和假的音频设备跑 run()，返回 (事件顺序, 日志)。"""
+    import app.dialogue.voice_loop as vl
+
+    monkeypatch.setattr(vl, "NETWORK_POLL", 0.01)
+    order, logs = [], []
+    stop = asyncio.Event()
+
+    def probe():
+        order.append("probe")
+        return probe_results.pop(0) if len(probe_results) > 1 else probe_results[0]
+
+    def io_factory():
+        order.append("io")
+        err = io_errors.pop(0)
+        if len(io_errors) == 0:
+            stop.set()          # 最后一次出错后不再重连，让 run() 收尾
+        raise err
+
+    class Eng:
+        pass
+
+    v = vl.VoiceLoop(Eng(), api_key="k", url="", persona="", library=object(),
+                     io_factory=io_factory, network_probe=probe, logger=logs.append)
+    asyncio.run(v.run(stop))
+    return order, logs
+
+
+def test_voice_waits_for_network_before_first_connection(monkeypatch):
+    """真机踩过（12/27 日志）：断电开机后 Wi-Fi 比程序晚就绪，一连三次域名解析失败后
+    语音再没起来。开机要等网络通了再去连。"""
+    order, logs = _run_voice(monkeypatch, ["no dns", "no dns", None], [RuntimeError("x")])
+    assert order == ["probe", "probe", "probe", "io"]
+    assert any("网络未就绪" in m for m in logs)
+    assert any("网络已就绪" in m for m in logs)
+
+
+def test_dns_failure_in_session_triggers_network_wait_again(monkeypatch):
+    order, logs = _run_voice(
+        monkeypatch, [None],
+        [OSError("[Errno -3] Temporary failure in name resolution"), RuntimeError("boom")])
+    assert order == ["probe", "io", "probe", "io"]
+    assert any("Temporary failure" in m for m in logs)
+
+
+def test_other_failure_keeps_plain_backoff_without_network_wait(monkeypatch):
+    order, _ = _run_voice(monkeypatch, [None], [RuntimeError("boom"), RuntimeError("boom")])
+    assert order == ["probe", "io", "io"]
 
 
 def test_realtime_url_keeps_existing_query():
@@ -298,6 +483,16 @@ def test_extract_markers_strips_and_orders():
     assert clean2 == ""
     assert markers2 == [("select_dish", "2"), ("find_recipe", "青椒肉丝")]
     assert extract_markers("没问题") == ("没问题", [])
+
+
+def test_extract_markers_accepts_chinese_and_spaced_names():
+    """真机：模型写成 <<CMD:find recipe:…>> 或中文 <<CMD:找做法:…>> 都必须认。"""
+    assert extract_markers("这个我没做过。<<CMD:find recipe:佛跳墙>>")[1] == [
+        ("find_recipe", "佛跳墙")]
+    assert extract_markers("好嘞。<<CMD:找做法:佛跳墙>>")[1] == [("find_recipe", "佛跳墙")]
+    assert extract_markers("<<CMD:下一步>>")[1] == [("next", "")]
+    assert extract_markers("<<CMD:大声>>")[1] == [("volume", "up")]
+    assert extract_markers("<<CMD:小声>>")[1] == [("volume", "down")]
 
 
 def test_tool_next_advances_only_in_cooking():

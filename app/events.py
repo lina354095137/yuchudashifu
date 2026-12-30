@@ -33,6 +33,7 @@ class State(str, Enum):
 class Intent(str, Enum):
     """用户意图（PRD §3.10.1 指令表）。"""
     WAKE = "WAKE"
+    ACK_DISCLAIMER = "ACK_DISCLAIMER"     # 首次开机免责页「知道了，开始用」（A2）
     START_RECOMMEND = "START_RECOMMEND"   # 今天吃什么
     NEW_DISH = "NEW_DISH"                 # 我想做 X / 教我做 X
     SELECT_DISH = "SELECT_DISH"           # 第一个 / 就这个
@@ -54,6 +55,7 @@ class Intent(str, Enum):
     VOLUME_UP = "VOLUME_UP"
     VOLUME_DOWN = "VOLUME_DOWN"
     END = "END"                           # 结束
+    CANCEL = "CANCEL"                     # 取消当前识别/检索（B1/C1/C3）
 
 
 # --------------------------------------------------------------------------

@@ -1,81 +1,98 @@
-# 御厨大师傅 · 板端主应用（yuchu/）
+# 御厨大师傅（yuchu）
 
-松果 CAM（MaixCAM2）「御厨大师傅」的板端 Python 服务。技术方案依据 `../yuchu-dashifu/02-architecture/architecture.md`；分批开发规划见 `../开发进度规划-v1.md`。
+松果 CAM（MaixCAM2）上的**厨房陪做 AI 助手**：你说想吃什么，它荐菜；你开火，它一步一步告诉你现在该做什么、要等多久、什么时候该翻面；你看不准火，喊它一声，它抓一帧帮你看。
 
-## 批次进度
+板端是一套 Python 状态机，负责步骤推进、计时、播报和屏幕渲染；需要理解与决策的部分交给云端：**MiniCPM-o 5.5** 负责对话与决策，**MiniCPM-V** 只在用户召唤时抓单帧看火，不常驻占用算力。
 
-- [x] B0 工程骨架与基线
-- [x] B1 菜谱数据层与荐菜匹配（50 道本地菜）
-- [x] B2 状态机 + 指令词表 + 话术
-- [x] B3 F7 联网找做法（Mock → 博查）
-- [x] B4 dev 运行时（屏幕渲染 / 计时 / 会话恢复）
-- [x] B5 语音链路（MiniCPM-o Realtime 协议 + 指令标记 + 可打断播报）
-- [x] B6 视觉链路（MiniCPM-V 食材识别 / 看火单帧）
-- [x] **B7 真机部署（当前，板 10.48.187.141 已验证）**
-- [ ] B8 联调 + 断网降级 + 演示彩排
+## 它做什么
 
-## 板端部署（B7 已在真机跑通）
+- **荐菜**：按现有食材和口味推 2–3 道，说清为什么推、大概多久
+- **陪做**：把一道菜拆成有序步骤，逐步推进，计时到点主动提醒
+- **看火**：用户说「看看锅」才抓一帧判断火候，不主动偷看
+- **对话**：语音问、语音答，可以打断
+- **断网降级**：网断了照常走完已有步骤，不假装能联网检索
 
-```bash
-# 1) 从电脑把 yuchu/ 拷到板上（示例用 sftp/scp，目标 /root/yuchu）
-# 2) 板上安装并开机自启（会停用官方 launcher，让它让出屏幕）
-cd /root/yuchu && sh deploy/install.sh
+## 系统分工
 
-# 3) 验收
-journalctl -u yuchu -f                 # 应看到「首屏就绪」，实测 1.5–3.1s
-python3 -m app.main --profile device --self-test   # 无人值守走通一道菜
-sh deploy/install.sh --off             # 卸载自启、恢复 launcher
-```
+| 角色 | 位置 | 职责 |
+|---|---|---|
+| 状态机 / 指令词表 / 话术 | 板端 | 步骤推进、计时、播报队列、屏幕与触摸 |
+| MiniCPM-o 5.5 | 云端 | 对话与决策，把用户口语翻译成状态机指令 |
+| MiniCPM-V | 云端 | 仅在「看火」时抓单帧做火候判断 |
+| 文本模型 | 云端 | 联网找做法时的网页正文抽取 |
+| TTS | 云端 | 把播报话术合成为语音 |
 
-真机事实（2026-12-24 实测）：
-- 屏幕 640×480，**必须 `systemctl stop launcher`** 才能 `display.Display()`；
-- `LD_LIBRARY_PATH` 必须含 `/usr/local/lib`（否则 `libonnxruntime.so.1` 找不到）；
-- 中文字体用 `/maixapp/share/font/SourceHanSansCN-Regular.otf`（系统 DejaVu 无中文字形）；
-- 板端自带 Pillow 12 + numpy 2.2 + cv2 4.12：**真屏与 dev 共用同一套排版代码**；
-- 播报走 `aplay` 管道（`maix.audio.Player` 播放时持 GIL，会卡住采集与主循环）。
-
-## 未配置 Key 时的行为
-
-- 没有 `YQ_API_KEY`：**不起语音线程**，屏幕 + 触摸全流程照常（日志明说「语音未配置」）；
-- 没有 `YQ_BOCHA_API_KEY`：F7 走本地保底，不编造步骤。
-
-
-## 目录（架构 §6.1）
+## 目录结构
 
 ```
 yuchu/
 ├── app/
-│   ├── main.py        # 装配入口 + 主循环（后续批次填充）
-│   ├── config.py      # .env / profile / 常量
+│   ├── main.py        # 装配入口 + 主循环
+│   ├── config.py      # profile / 常量 / 环境变量装配
+│   ├── events.py      # 事件定义
 │   ├── domain/        # 纯业务逻辑：只用标准库，x86 可全测
-│   ├── runtime/       # 设备 I/O：屏幕/音频/摄像头/触摸/计时
-│   ├── dialogue/      # 语音协议与分发
-│   ├── vision/        # 视觉识别
-│   └── services/      # F7 检索与抽取 / 文本模型 / 网络
-├── data/              # 菜谱 JSON / 话术 / 预渲染 WAV
-├── tools/             # 菜谱校验 / TTS 预渲染脚本
-├── deploy/            # systemd 服务与安装脚本（B7）
-└── tests/             # pytest（每批门槛所在）
+│   ├── runtime/       # 设备 I/O：屏幕 / 音频 / 摄像头 / 触摸 / 计时 / 会话
+│   ├── dialogue/      # 语音链路：实时协议、人设、工具分发、TTS、播报循环
+│   ├── vision/        # 视觉：食材识别、看火
+│   └── services/      # 联网检索、网页抽取、文本模型客户端
+├── data/
+│   └── recipes/       # 50 道本地菜谱 JSON（离线可用）
+├── deploy/            # systemd 服务与安装 / 卸载脚本
+├── tools/             # 菜谱校验等脚本
+├── tests/             # pytest，10 个测试文件
+├── requirements.txt
+└── pytest.ini
 ```
 
-## 本机运行（dev）
+`data/fonts/`、`data/voice/` 为本地素材目录，不入版本库。
 
-需 Python 3.10+（板端 Python 3.13，本机 3.11 亦验证通过）：
+## 依赖安装
+
+需 Python 3.10+（板端 3.13，本机 3.11 亦验证通过）。
 
 ```bash
 cd yuchu
-python -m pip install pytest pillow   # 本机只这两项；numpy 可选
-python -m pytest                      # 测试必须全绿
-python -m app.main                    # dev：页面渲染到 run/screens，键盘操作
-python -m app.main --profile device --self-test   # 自检：走通一道菜
-YQ_DEV_INGREDIENTS=土豆,青椒 python -m app.main    # dev 下模拟识别到的食材
+python -m pip install -r requirements.txt
 ```
 
-dev 键盘：`a` 开始荐菜、`1/2/3` 选菜、`d` 备好了、`n` 下一步、`b` 上一步、
-`p` 停下、`c` 继续、`w` 看火、`e` 结束、`q` 退出。
+本机只跑测试与 dev 渲染时，`pytest` + `pillow` 两项即可，`numpy` 可选。
 
-## 纪律
+## 运行方式
 
-1. **批次门槛制**：每批测试全绿才进下一批，不绿不合入。
-2. **分层隔离**：`domain/` 零外部依赖；`runtime/` 不认识菜谱语义；Key 只进 `.env`。
-3. **不冒充能力**：mock 一律显式标注；F7 检索失败不编造步骤（PRD C7/R9）。
+```bash
+cd yuchu
+python -m app.main                                  # dev：页面渲染到 run/screens，键盘操作
+python -m app.main --profile device --self-test     # 自检：无人值守走通一道菜
+YQ_DEV_INGREDIENTS=土豆,青椒 python -m app.main       # dev 下模拟识别到的食材
+```
+
+dev 键盘操作：`a` 开始荐菜、`1/2/3` 选菜、`d` 备好了、`n` 下一步、`b` 上一步、`p` 停下、`c` 继续、`w` 看火、`e` 结束、`q` 退出。
+
+设备侧部署：`deploy/` 内提供 systemd 服务单元与安装脚本（会停用官方 launcher，把屏幕让给本应用），安装与卸载同一脚本，带 `--off` 参数即复原。
+
+## 测试
+
+```bash
+cd yuchu
+python -m pytest
+```
+
+`pytest.ini` 已固定 `testpaths = tests`、`pythonpath = .`，直接在 `yuchu/` 下执行即可。测试全部走本地链路，不需要任何云端凭据。
+
+## 没有凭据时的行为
+
+所有第三方服务凭据只从运行环境变量读取，仓库内不含任何密钥。
+
+- 没有语音模型凭据：不起语音线程，屏幕 + 触摸全流程照常走通
+- 没有检索凭据：联网找做法走本地保底，**不编造步骤**
+- 全程离线：本地 50 道菜谱可用，界面明示当前离线
+
+## 演示视频
+
+待补：演示视频链接
+
+## 边界
+
+1. **不冒充能力**：mock 一律在界面上显式标注；检索失败不编步骤，宁可说「这次没找到」。
+2. **分层隔离**：`domain/` 零外部依赖；`runtime/` 不认识菜谱语义。
+3. **不主动看**：摄像头只在用户召唤时抓单帧，不做常驻采集。

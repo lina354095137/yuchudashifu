@@ -161,13 +161,20 @@ class MockTextLLM(TextLLM):
 # 真实：MiniCPM 文本模型（OpenAI 兼容 /chat/completions）
 # --------------------------------------------------------------------------
 def _default_post_json(url: str, payload: dict, headers: dict, timeout: float) -> dict:
+    from . import ssl_context
+
     body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     req = urllib.request.Request(url, data=body, headers=headers, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout, context=ssl_context()) as resp:
             raw = resp.read()
     except urllib.error.HTTPError as e:
-        raise TextLLMError("文本模型返回 HTTP %s" % e.code)
+        # 带一点响应体：只看 400 无法判断是内容太长、模型名不对还是参数不合规
+        try:
+            detail = e.read().decode("utf-8", "replace")[:300]
+        except Exception:
+            detail = ""
+        raise TextLLMError("文本模型返回 HTTP %s %s" % (e.code, detail))
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise TextLLMError("文本模型连接失败：%s" % e)
     try:

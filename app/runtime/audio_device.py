@@ -239,3 +239,123 @@ class StreamSpeaker:
 
     def close(self) -> None:
         self.stop()
+
+
+class AudioIOWavPlayer:
+    """把本地 TTS 的 WAV 送进官方 AudioIO 的 Speaker 队列（与实时下行共用唯一 aplay）。
+
+    真机踩过（12/29）：实时会话的官方 AudioIO 用 aplay 长期独占 plughw:0,1，
+    再另起 aplay 播 WAV 一律 `Device or resource busy`（stderr 被吞，返回码没人看），
+    表现就是备料/步骤播报完全没声、或和模型说话互相卡断。改成读 WAV PCM 交给
+    官方 Speaker.put —— 同一条 aplay 管道，不怕独占，还会进 AEC 远端参考。
+    """
+
+    PLAY_RATE = 24000    # 与实时下行同采样率：官方 Speaker 换采样率会重建 aplay（会断音）
+
+    def __init__(self, audio_io, logger: Optional[Callable] = None,
+                 block_seconds: float = 0.5) -> None:
+        self._io = audio_io
+        self._log = logger or (lambda msg: None)
+        self._block = float(block_seconds)
+        self._lock = threading.Lock()
+        self._cancel = threading.Event()
+        self._busy_until = 0.0
+
+    @staticmethod
+    def _resample_s16(raw: bytes, src_rate: int, dst_rate: int) -> bytes:
+        if not raw or src_rate == dst_rate:
+            return raw
+        try:
+            import numpy as np
+            a = np.frombuffer(raw, dtype="<i2").astype(np.float32)
+            n_out = int(len(a) * dst_rate / float(src_rate))
+            if n_out <= 0:
+                return b""
+            idx = np.linspace(0.0, len(a) - 1, n_out, dtype=np.float32)
+            lo = np.floor(idx).astype(np.int32)
+            hi = np.minimum(lo + 1, len(a) - 1)
+            frac = idx - lo
+            out = a[lo] * (1.0 - frac) + a[hi] * frac
+            return np.rint(np.clip(out, -32768, 32767)).astype("<i2").tobytes()
+        except Exception:
+            a = array.array("h")
+            a.frombytes(raw[: len(raw) // 2 * 2])
+            n_in = len(a)
+            n_out = int(n_in * dst_rate / float(src_rate))
+            ratio = src_rate / float(dst_rate)
+            out = array.array("h", bytes(2 * n_out))
+            for i in range(n_out):
+                pos = i * ratio
+                j = int(pos)
+                k = min(j + 1, n_in - 1)
+                frac = pos - j
+                out[i] = int(a[j] * (1.0 - frac) + a[k] * frac)
+            return out.tobytes()
+
+    def busy(self) -> bool:
+        """本地播报还在出声（或刚排进扬声器队列）时返回 True。"""
+        return time.monotonic() < self._busy_until
+
+    @staticmethod
+    def _read_wav(path: str):
+        import wave
+        with wave.open(str(path), "rb") as w:
+            rate = int(w.getframerate())
+            if w.getnchannels() != 1 or w.getsampwidth() != 2:
+                raise ValueError("只支持 16bit 单声道 WAV（%d 声道 / %d 字节）"
+                                 % (w.getnchannels(), w.getsampwidth()))
+            raw = w.readframes(w.getnframes()) if w.getnframes() < 10 ** 7 else b""
+            if not raw:
+                # VoxCPM2 返回的是流式头（nframes 未定），按块读到 EOF
+                parts = []
+                while True:
+                    part = w.readframes(int(rate * 0.5))
+                    if not part:
+                        break
+                    parts.append(part)
+                raw = b"".join(parts)
+            return rate, raw
+
+    def play_file_blocking(self, path: str, timeout: float = 60.0) -> bool:
+        with self._lock:
+            self._cancel.clear()
+        try:
+            src_rate, raw = self._read_wav(path)
+            if not raw:
+                return False
+            rate = self.PLAY_RATE
+            pcm = self._resample_s16(raw, src_rate, rate)
+            if not pcm:
+                return False
+            dur = len(pcm) / 2.0 / float(rate)
+            sp = self._io.start_speaker()
+            step = int(rate * self._block) * 2
+            for i in range(0, len(pcm), step):
+                if self._cancel.is_set():
+                    return False
+                sp.put(pcm[i:i + step], rate)
+            with self._lock:
+                self._busy_until = max(self._busy_until, time.monotonic() + dur + 0.4)
+            deadline = time.monotonic() + min(float(timeout), dur + 15.0)
+            while time.monotonic() < deadline:
+                if self._cancel.is_set() or not self.busy():
+                    break
+                time.sleep(0.05)
+            return True
+        except Exception as e:
+            self._log("播放 WAV 失败：%s" % e)
+            return False
+
+    def play_file(self, path: str, gain: float = 1.0) -> bool:
+        """SpeechPlayer 的 wav 后端：不阻塞主循环。"""
+        threading.Thread(target=self.play_file_blocking, args=(path,),
+                         name="yq-tts-wav", daemon=True).start()
+        return True
+
+    def stop(self) -> None:
+        with self._lock:
+            self._busy_until = 0.0
+        self._cancel.set()
+
+    def close(self) -> None:
+        self.stop()

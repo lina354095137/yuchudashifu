@@ -91,6 +91,29 @@ def test_cache_path_is_stable_and_distinct(tmp_path):
     assert a == b and a != c and a.suffix == ".wav"
 
 
+def test_cache_path_changes_with_voice_tag(tmp_path):
+    a = cache_path(tmp_path, "第2步，翻炒。", "aaaa1111")
+    b = cache_path(tmp_path, "第2步，翻炒。", "bbbb2222")
+    assert a != b
+    assert a == cache_path(tmp_path, "第2步，翻炒。", "aaaa1111")
+
+
+def test_synthesize_sends_fixed_reference_voice(tmp_path):
+    seen = {}
+    wav = make_wav_bytes()
+
+    def opener(req, timeout):
+        seen["payload"] = json.loads(req.data.decode("utf-8"))
+        return FakeResponse(sse_for(wav))
+
+    ref = make_wav_bytes()
+    tts = VoxCPM2TTS("k", opener=opener, ref_audio=ref)
+    assert tts.voice_tag
+    assert tts.synthesize("你好", tmp_path / "r.wav") is True
+    assert seen["payload"]["ref_audio"] == (
+        "data:audio/wav;base64," + base64.b64encode(ref).decode("ascii"))
+
+
 class FakeSpeaker:
     def __init__(self):
         self.played = []

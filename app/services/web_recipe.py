@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import Optional
 
 from ..domain.models import RecipeValidationError, recipe_from_dict
-from ..domain.recipes import Recommendation
+from ..domain.recipes import Recommendation, canonical_dish_name, clean_dish_name
 from ..events import WebDraftFailed, WebDraftReady
 from .search_providers import SearchError, SearchProvider
 from .text_llm import TextLLM, TextLLMError
@@ -60,6 +60,19 @@ def _short(text: str, limit: int = _KEY_POINT_LEN) -> str:
     return t if len(t) <= limit else t[:limit] + "…"
 
 
+def relevant_results(results, dish: str) -> list:
+    """只留标题或摘要里带着菜名的网页（按同义叫法归一后比对）。"""
+    key = canonical_dish_name(clean_dish_name(dish))
+    if len(key) < 2:
+        return []
+    kept = []
+    for r in results or ():
+        text = canonical_dish_name("%s %s" % (getattr(r, "title", ""), getattr(r, "snippet", "")))
+        if key in text:
+            kept.append(r)
+    return kept
+
+
 def _recipe_id(name: str, source_url: str) -> str:
     digest = hashlib.sha1(("%s|%s" % (name, source_url)).encode("utf-8")).hexdigest()[:8]
     return "web-%s" % digest
@@ -80,7 +93,7 @@ class WebRecipeService:
 
     def draft(self, dish: str) -> RecipeDraft:
         """检索并生成草稿；失败抛 WebRecipeError（不返回半成品）。"""
-        name = (dish or "").strip()
+        name = clean_dish_name(dish)
         if not name:
             raise WebRecipeError("没说要找哪道菜", code="invalid_query")
         query = "%s %s" % (name, _QUERY_SUFFIX)
@@ -91,7 +104,10 @@ class WebRecipeService:
             raise WebRecipeError("检索失败：%s" % e, code="search_failed")
         except Exception as e:   # 外部边界：provider 不该崩上层
             raise WebRecipeError("检索异常：%s" % e, code="search_failed")
+        results = relevant_results(results, name)
         if not results:
+            # 真机踩过：搜「哪个」也「成功」，确认页上的菜名是一个字「脚」——
+            # 拿到什么网页都当找到，就是误报。网页标题和菜名对不上就不算找到。
             raise WebRecipeError("没搜到「%s」的可用做法" % name, code="no_result")
 
         sources = [r for r in results
